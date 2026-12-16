@@ -1,0 +1,2579 @@
+% A self-contained LaTeX source. Compile twice with pdfLaTeX.
+\documentclass[11pt,reqno,oneside]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage[a4paper,textwidth=157mm,textheight=234mm,centering,headsep=6mm,headheight=14pt,footskip=10mm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{inkblue}{RGB}{26,68,99}
+\definecolor{ochre}{RGB}{149,69,24}
+\usepackage[unicode,colorlinks,linkcolor=inkblue,citecolor=inkblue,urlcolor=inkblue,
+  bookmarksnumbered=true,pdfdisplaydoctitle=true,pdfauthor={James Chang},
+  pdfkeywords={pivot Gray code, spanning tree, rooted forest, Hamilton path},
+  pdftitle={Pivot Gray codes for spanning trees},
+  pdfsubject={Hamilton paths in graphs of rooted spanning trees}]{hyperref}
+\usepackage{bookmark}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\LL}{\mathsf L}
+\newcommand{\RR}{\mathsf R}
+\newcommand{\EE}{\mathsf E}
+\newcommand{\DD}{\mathsf D}
+\newcommand{\toarc}{\mathbin{\to}}
+\newcommand{\fromto}{\mathbin{\leadsto}}
+\newcommand{\casehead}[1]{\par\smallskip\noindent\textit{#1.}\enspace\ignorespaces}
+\newcommand{\thm}[1]{Theorem~\ref{#1}}
+\newcommand{\lem}[1]{Lemma~\ref{#1}}
+\newcommand{\prop}[1]{Proposition~\ref{#1}}
+\newcommand{\sect}[1]{Section~\ref{#1}}
+\newcommand{\blabel}[1]{\textup{(#1)}}
+\def\datename{}
+\date{}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\begin{document}
+\title{Pivot Gray codes for spanning trees}
+\author{James Chang}
+\subjclass[2020]{Primary 05C45; Secondary 05C05, 05C20}
+\keywords{Pivot Gray code, spanning tree, rooted forest, Hamilton path}
+\begin{abstract}
+For any fixed root of a finite connected undirected graph, we prove that
+the spanning trees can be listed once each, with consecutive trees
+differing only in the parent edge of one vertex. The two exchanged edges
+share that vertex, so the listing is a pivot Gray code. This answers a
+question of Bonamy, Hoffmann, Legrand-Duchesne and Rote. The result also
+holds for multigraphs with distinguishable parallel edges.
+We reduce the problem to listing valid parent assignments on a
+bidirected path with two exits and arbitrary additional arcs, with the
+start and end of the listing prescribed. Fixing the parent choices
+outside a shorter path divides the assignments into rows. Some rows
+cannot be traversed between the prescribed ends. We set aside part of
+each such row and use a separate ordering to find where to insert
+those states as a detour.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Deleting an edge of a spanning tree leaves two components. If we
+rejoin them with a new edge sharing an endpoint with the deleted edge,
+the exchange is called a \emph{pivot}. A \emph{pivot Gray code} lists all
+spanning trees exactly once, using a pivot at each step. Bonamy, Hoffmann,
+Legrand-Duchesne and Rote~\cite[Problem~1]{bhlr} ask whether every
+connected graph admits such a code.
+
+We prove a stronger statement with a fixed root $s$. The \emph{parent} of $v\ne s$
+is the next vertex on the tree path from $v$ to $s$. After deleting
+the edge from $v$ to its parent, reattach $v$ by a new edge to
+the component containing $s$. Only the parent edge of $v$ changes:
+the detached component is still oriented towards $v$.
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a finite connected undirected graph and $s\in V(G)$.
+Orient each spanning tree towards $s$. There is a listing of all
+these trees in which consecutive trees differ in the outgoing edge
+of exactly one vertex.
+\end{theorem}
+
+On the triangle rooted at $0$, the three trees have the following
+pairs of parents, in order of vertices $1,2$:
+\[
+                   (0,1),\quad (0,0),\quad (2,0).
+\]
+First $2$ changes its parent from $1$ to $0$; then $1$ changes
+its parent from $0$ to $2$.
+Reversing the order of these two moves would pass through $(2,1)$,
+in which neither vertex reaches the root.
+
+Equivalently, in the graph of spanning trees joined by these rooted
+moves, we seek a \emph{Hamilton path}, a path visiting every vertex
+once. Such a path is also a Hamilton path when all pivots are allowed.
+A single vertex counts as a path. Parallel edges are allowed and
+distinguished, so a change of parent edge need not change the parent
+vertex. Loops can be discarded.
+
+For unrestricted edge exchanges, Cummins~\cite{Cummins} proved
+a Hamilton cycle theorem. The usual deletion--contraction argument
+for such exchanges encounters a difficulty for pivots: contracting
+an edge $uv$ can make disjoint edges $xu$ and $vy$ incident.
+An exchange between them after contraction need not lift to a pivot.
+Cameron, Grubb and Sawada~\cite{CGS} discussed this difficulty
+and constructed pivot Gray codes for fans. Behrooznia and
+M\"utze~\cite{BM} treated outerplanar triangulations, and Liu,
+Wong, Lam and Im~\cite{LWLI} gave a constant amortized time algorithm
+for complete graphs.
+
+The rooted version is related to Knuth's question on arborescences
+in directed graphs~\cite[Exercise 7.2.1.6--102]{Knuth}. We direct
+arcs \emph{towards} the root; reversing all arcs gives the convention
+in~\cite{bhlr}. For tournaments the directed question was settled
+in~\cite{bhlr}; see also Liu and Wong~\cite{LW} for complete digraphs
+and split digraphs. Our argument uses both directions of the edges
+of a path. It neither treats arbitrary directed graphs nor requires
+the last and first trees in the listing to be adjacent.
+
+\subsection{The path with two exits}
+The triangle suggests writing a tree as a list of choices, one
+at each vertex other than the root. It also shows exactly what
+can go wrong with these choices: a directed cycle.
+
+All graphs are finite. A \emph{parent assignment} chooses one outgoing
+arc at each nonroot of a directed multigraph with a specified set of
+roots. The assignment is \emph{valid} if following
+these arcs from any vertex eventually reaches a root, or equivalently
+if no directed cycle occurs. The roots make no choices. We regard
+an arc as a label attached to its tail, and always retain the label
+when we change its head in an auxiliary graph. The \emph{assignment
+graph} has the valid assignments as vertices, with two adjacent if
+they differ in exactly one label. We call its vertices \emph{states}.
+A listing is a Hamilton path in this graph. We write $u\fromto v$ for a listing with
+the indicated ends, reserving $i\toarc j$ for an arc.
+
+Consider first a path with both directions available on every
+edge. Either end may point to the root. It is convenient to draw
+the same root $0$ at both ends:
+\[
+               0\longleftarrow 1\longleftrightarrow 2
+               \longleftrightarrow\cdots\longleftrightarrow n
+               \longrightarrow 0 .
+\]
+More precisely, for $n\ge1$ we prescribe the following labels:
+\[
+   \ell_i:i\toarc i-1\quad(1\le i\le n),\qquad
+   r_i:i\toarc i+1\quad(1\le i<n),\qquad r_n:n\toarc0 .
+\]
+When $n=1$, the two labels to $0$ are distinct.
+We call this a \emph{full line}.
+Any further arcs from the nonroots to vertices of the line or to
+$0$ are allowed. We discard loops, which cannot occur in a valid
+assignment. The choices are \emph{simple} when no two labels at a
+given tail have the same head. A label to $0$ is an \emph{exit}. The states
+$\LL$ and $\RR$ use all the $\ell_i$ and all the $r_i$, respectively.
+
+With no further arcs, a right step immediately followed by a left
+step would form a two-cycle. Thus the valid words are exactly a
+block of left steps followed by a block of right steps. Moving
+the division one place at a time lists them from $\LL$ to $\RR$.
+Extra arcs destroy this description. The two ends of the listing,
+however, can be kept.
+
+\begin{theorem}[The line theorem]\label{thm:line}
+Every full line admits a listing $\LL\fromto\RR$.
+\end{theorem}
+
+\begin{example}\label{ex:diamond}
+Add the chord $13$ to the cycle $01230$ and orient each edge both
+ways. Write the parent of $i$ in position $i$. In
+Figure~\ref{fig:diamond}, the step $012$ to $011$ reattaches $3$
+to $1$. Now $2$ may point to $3$, giving $031$. It could not
+have done so at $012$, since $3$ then pointed to $2$. Notice
+that $2$ points to $1$ in positions $1,2,5,6$ of this listing:
+the states with a fixed parent need not occur consecutively.
+\end{example}
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,each node/.style={inner sep=1.6pt},
+  vertex/.style={circle,draw=inkblue,fill=white,minimum size=5.5mm},
+  pt/.style={rectangle,rounded corners=2pt,draw=inkblue!55,fill=inkblue!4,
+            minimum height=6.2mm,minimum width=9mm,font=\small\ttfamily}]
+\draw[thick] (0,0.83) -- (-.86,0) -- (0,-.83) -- (.86,0) -- cycle (-.86,0)--(.86,0);
+\foreach \x/\y/\v in {0/.83/0,-.86/0/1,0/-.83/2,.86/0/3}
+ \node[vertex] at (\x,\y) {$\v$};
+\foreach \i/\v in {0/012,1/011,2/031,3/030,4/010,5/310,6/330,7/230}
+ \node[pt] (v\i) at (2.1+1.4*\i,0) {\v};
+\foreach \i/\j/\v in {0/1/3,1/2/2,2/3/3,3/4/2,4/5/1,5/6/2,6/7/1}
+ \draw[-{Stealth[length=1.2mm]},inkblue] (v\i) -- node[above,font=\scriptsize] {$\v$} (v\j);
+\node[below=2pt of v0] {$\LL$};\node[below=2pt of v7] {$\RR$};
+\end{tikzpicture}
+\caption{The graph $K_4-02$ and a rooted listing. The label above
+each arrow is the vertex whose parent changes.}
+\label{fig:diamond}
+\end{figure}
+
+\subsection{Projection onto a set of vertices}\label{sec:projection}
+Why prescribe the two ends in \thm{thm:line}? Imagine fixing all
+parents outside a path. The remaining choices depend on what we
+fixed, but the two ways of following the path out at one end do
+not. They let us pass from one set of fixed choices to the next.
+
+Let $I$ be a set of nonroots. Temporarily make its members roots by
+forgetting their parents. Fix a valid assignment $y$ of the remaining
+nonroots, called an \emph{exterior row}. For each label with tail in
+$I$ follow its head along $y$ until the first visit to $I$ or to an
+original root. We call the vertex reached its \emph{projected head}.
+Identify the original roots with $0$ and discard projected loops.
+Two labels with the same projected head remain distinct.
+
+\casehead{Two rows of the four-cycle with a chord}
+In Example~\ref{ex:diamond} take $I=\{1,3\}$. Only the parent of $2$ is
+fixed. When $2$ points to $1$, the label $3\toarc2$ projects to
+$3\toarc1$, just like the chord. The label $1\toarc2$ projects
+to a loop. When $2$ points to $3$, the roles are reversed.
+Here is a second listing of the same eight trees, this time
+grouped into rows. Read the top row from left to right and the
+bottom row from right to left.
+\[
+\begin{array}{c|cccc}
+  &\LL &&&\RR\\ \hline
+ 2\toarc1 &011&012&010&310\\
+ 2\toarc3 &031&030&230&330
+\end{array}
+\]
+The headings refer only to positions $1$ and $3$. At the turn
+from $310$ to $330$ these positions agree, so the only change is
+at $2$. Within the top row, the change from $011$ to $012$ is a
+real move even though the projected head at $3$ stays the same.
+
+\casehead{The projection rule}
+The states over $y$ are exactly the valid assignments on this
+projected system. Indeed, a directed cycle must visit $I$, since
+$y$ has no cycle. Its successive visits give a projected cycle.
+Conversely a projected cycle expands to a directed closed walk,
+which contains a cycle.
+Within a row adjacency is unaltered. In two adjacent rows any
+common choice of the \emph{original} labels on $I$ gives adjacent
+states, even if some of their projected heads differ. This is why
+we record the original labels at the ends of a row.
+
+In particular, to \emph{contract} a fixed choice $v\toarc w$,
+delete $v$ and redirect each label formerly pointing to $v$ to
+$w$. This is projection onto all nonroots except $v$. When a
+projection is understood, a \emph{genuine exit} is a label that
+was already an exit before that projection.
+
+To pass from the line theorem to general graphs, we must find a
+path with the required exits and list the exterior rows. Allowing several
+roots makes the second task another instance of the same problem.
+
+\begin{proof}[Proof of \thm{thm:main} from \thm{thm:line}]
+Replace each edge by its two orientations. For any nonempty
+$S\subseteq V(G)$ the valid assignments with roots $S$ correspond
+to spanning forests with exactly one root per component, oriented
+towards their roots. Indeed each selected arc joins vertices whose
+trajectories reach the same root, and there is one selected edge
+per nonroot. Such assignments exist: at each nonroot take an edge
+that decreases the distance to $S$. We prove that they admit a listing by
+induction on $|V(G)\setminus S|$. For $S=V(G)$ there is just the
+empty assignment.
+
+Otherwise choose, by connectivity, an edge $pv$ with $p\in S$ and $v\notin S$.
+If $v\toarc p$ along this edge is forced, make $v$ a root, list by
+induction and restore this arc throughout. Every assignment on
+the enlarged root set extends in this way, since the restored
+arc ends at a root.
+
+If the arc is not forced, take an assignment using a different
+arc at $v$. Prepend $pv$ to the trajectory from $v$ to its root.
+The resulting walk has its ends in $S$ and its nonempty sequence
+of internal vertices outside $S$, without repetitions. Let $I$
+be the set of these vertices. The two ends may coincide. If $I$ consists of $v$ alone and both
+ends agree, the walk uses two distinct parallel edges.
+
+List the assignments with roots $S\cup I$ by induction.
+In each exterior row, projection onto $I$ in the order of the walk
+gives a full line. Both directions of every internal edge are
+available, and the first and last edges give the prescribed exits.
+Use \thm{thm:line} alternately forwards and backwards over the rows.
+The original labels on $I$ agree at each join, so only one exterior
+parent changes. The projection rule gives every assignment exactly
+once. Taking $S=\{s\}$ proves the theorem.
+\end{proof}
+
+\subsection{The obstruction to listing one row at a time}
+Write $\HH(n)$ for \thm{thm:line} at size $n$, with arbitrary
+additional labelled arcs. We prove $\HH(n)$ by strong induction.
+Cutting the line does not necessarily leave two shorter full lines.
+For a cut after position $r$, the step $r\toarc r+1$ comes straight
+back to $r$ in the all-left exterior row. It projects to a loop, and
+the prefix may have no right exit at all.
+
+In the remaining case of \sect{sec:reduction} we can choose a
+proper prefix $1,\ldots,r$ with an arc $r\toarc1$. There are now
+two states common to all rows. One is $\LL$, with all steps to
+the left. In the other, denoted by $\EE$, vertex $1$ exits and
+every other vertex follows the cycle $1,2,\ldots,r,1$. We try to
+alternate listings between these two states.
+
+Two things can prevent this. In one kind of row a parity condition
+gives the wrong ending label. In the other, a clique is attached
+through just one vertex: entering and leaving it would require
+using that vertex twice. We remove a set of states from each
+offending row and visit them as a detour from another row.
+
+\sect{sec:paths} gives the path operations used in the proof.
+In Sections~\ref{sec:classes} and~\ref{sec:hosts} a single order
+determines how we join the rows, while an auxiliary order for
+each relevant label finds neighbouring rows that can accommodate
+the detours. The induction reduces to \prop{prop:C}, which
+prescribes the ends of listings on shorter prefixes and is proved
+in Sections~\ref{sec:twoends}--\ref{sec:cross}.
+
+\section{Listings over a path}\label{sec:paths}
+
+Suppose we have already ordered the states after forgetting one
+parent. Above each state, the possible choices of the missing
+parent form a \emph{clique}: any two choices are adjacent.
+To move to the next state we must keep that parent unchanged.
+The problem is to visit each clique in an order that leaves us
+the right choice at the join.
+
+We write a path in order, omitting an endpoint if it has just been written.
+A one-vertex interval contributes its vertex; an empty index range
+contributes nothing. When a coordinate is fixed, we
+call the states with that value a \emph{layer}. A row may be a
+single state of a smaller system or the whole set over that state;
+the notation $(v,a)$ specifies label $a$ over base state $v$.
+
+\subsection{Expanding parallel arcs and joining paths}
+Suppose a path uses an arc $e$ which is to be replaced by several
+parallel copies. In every maximal run of states using $e$, replace
+each state by all its copies in a chosen order, reversing the order
+at the next state. For example, three copies $a,b,c$ over successive
+states $u,v$ give
+\[
+              (u,a),(u,b),(u,c),(v,c),(v,b),(v,a).
+\]
+At the middle step only the state below the copies changes. At a boundary of the run the changed label is
+$e$ itself; hence the first or last copy of the run can be prescribed
+freely, though not necessarily both. The same applies on a cycle if some state omits $e$. In a
+full-line listing the two ends have no labels in common. Thus, for
+$n\ge2$, we may first prove $\HH(n)$ for simple choices and restore
+parallel arcs afterwards. For other pairs of ends we shall check
+that no run receives two conflicting prescriptions.
+
+We shall also use the following two variants.
+\begin{enumerate}
+\item If a copy is to be omitted at the last state of a run, order
+the copies of the preceding state so as to enter the last state
+on a retained label. This works when the beginning of the run is
+free and at least one copy remains at its end. For a one-state run
+simply visit the retained copies.
+\item When each of $p$ consecutive rows is a clique on the same
+set of at least three labels, prescribed entrance and exit labels
+are possible for $p\ge2$, even if equal. Indeed, choose the $p+1$
+successive boundary labels so that neighbours differ. Between the
+prescribed ends, choose them successively, avoiding both neighbours
+for the last choice. Traverse each clique between its two boundary
+labels. For $p=1$ the two labels must differ.
+\end{enumerate}
+
+\casehead{Joining along two matched edges}
+Let $uv$ lie on a path and $u'v'$ on a disjoint cycle, with $uu'$
+and $vv'$ available. Delete $uv$ and $u'v'$. From $u$ cross to
+$u'$, traverse the opened cycle to $v'$, and cross to $v$. We call
+this operation a \emph{square splice}.
+It preserves the ends of the path and uses every vertex of the
+cycle. The same operation joins two cycles. In a sequence of splices
+we specify which edge remains for the next one.
+
+\subsection{Two universal choices}
+Fix a Hamilton path $v_1,\ldots,v_N$ in a simple graph $M$. Over row $i$
+put a clique containing two \emph{universal} labels $a,b$ and possibly
+further, \emph{optional}, labels. Join equal labels over adjacent
+vertices of $M$. We write $a_i=(v_i,a)$, and likewise for other
+labels. The $a_i$ and the $b_i$ form two \emph{rails}. A
+\emph{perimeter} on $[i,j]$ goes from $a_i$ up to $a_j$, crosses to
+$b_j$ and returns to $b_i$, or uses the reverse order. On a single
+row it uses the two universal vertices. To \emph{snake} through
+successive rows is to enter each on one universal label and leave
+on the other, inserting the available optional vertices between
+them in any order.
+
+A snake changes rails once per row. Starting at $a_1$, it ends
+at $a_N$ for $N$ even and at $b_N$ for $N$ odd. With only the two
+rails over a path this parity is forced: colour $a_i$ by the parity
+of $i$ and $b_i$ by the opposite parity. Every edge changes colour,
+and a path through all $2N$ vertices has an odd number of edges.
+Figure~\ref{fig:rails} shows how one extra edge can change the answer.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.75cm,y=.96cm,font=\small,
+  pt/.style={circle,fill=white,draw=inkblue,inner sep=1.5pt,minimum size=6mm},
+  used/.style={inkblue,very thick,-{Stealth[length=1.6mm]}},
+  skipedge/.style={ochre,very thick,-{Stealth[length=1.6mm]}}]
+\foreach \p/\d in {l/0,r/4}{
+\begin{scope}[shift={(\d,0)}]
+\foreach \i in {1,2,3}{
+  \node[pt] (\p a\i) at (\i,1) {$a_{\i}$};
+  \node[pt] (\p b\i) at (\i,0) {$b_{\i}$};}
+\end{scope}}
+\foreach \u/\v in {la1/lb1,lb1/lb2,lb2/la2,la2/la3,la3/lb3,
+                   ra1/ra2,ra2/rb2,rb2/rb1,rb3/ra3}
+ \draw[used] (\u)--(\v);
+\draw[skipedge] (rb1) to[bend right=25] (rb3);
+\end{tikzpicture}
+\caption{Two traversals of three rows. The snake on the left ends at
+$b_3$. On the right the edge $b_1b_3$ permits a finish at $a_3$.}
+\label{fig:rails}
+\end{figure}
+
+\begin{lemma}[Parity]\label{lem:parity}
+If there are no optional vertices and $M$ is nonbipartite, there
+is a listing between any specified universal labels at rows $1$ and
+$N$. The same conclusion holds if the optional vertices induce a
+connected graph and occur in at least two rows. In this latter case
+one may require that a given optional vertex be adjacent in the
+listing to a universal vertex of its row.
+\end{lemma}
+\begin{proof}
+In the first case there is an edge $v_iv_j$, $i<j$, with $j-i$
+even; otherwise the parity of the indices bipartitions $M$.
+Instead of the ordinary snake on the odd number of rows from $i$
+to $j$ we may use
+\[
+ a_i,\ldots,a_{j-1},b_{j-1},\ldots,b_i,b_j,a_j .
+\]
+Interchanging $a,b$ if necessary, this reverses the effect of the
+snake on the ending label. The only step off the ordinary
+ladder is $b_i b_j$, allowed by $v_i v_j\in E(M)$.
+
+In the second case, reverse the row order if necessary so that the
+specified optional vertex $z$ is in a row $i$ followed by another
+option row. Let $j$ be the first such row after $i$. The idea
+is to reach row $j$ without using either of its universal labels.
+Reserve a simple path on optional vertices from $z$ to row $j$,
+stopping on first arrival there. Snake through row $i$ inclusive,
+inserting just the unreserved options. From the second universal vertex at $i$ take
+$z$ and the reserved path, and visit the remaining options at $j$.
+Take the perimeter from $j$ down to $i+1$ and back. Its initial
+rail is free, so the snake on the remaining higher rows can finish
+on either prescribed label. No intervening row strictly between
+$i,j$ has options. The reserved path need not respect the row
+order: all its vertices were set aside before snaking.
+\end{proof}
+
+A second use of the rails is to leave a row and return to it on a
+different label. Here the location of the optional vertices matters
+even when the parity of the row count does not.
+
+\begin{lemma}[Returns to the first row]\label{lem:returns}
+Suppose the optional vertices, if any, induce a connected graph.
+\begin{enumerate}
+\item\label{it:ret} There is a listing $a_1\fromto b_1$ if there
+are no options, if the only option row is $N$, or if at least
+two rows have options. In the latter case, if $z$ is any optional
+vertex of row $1$, there is also a listing $a_1\fromto z$.
+\item\label{it:entry} From $a_j$ in any row $j$ there is a listing
+ending over row $1$ if the number of option rows is zero or at
+least two. The same holds if the only option row is $1$.
+\item\label{it:single} If $h$ is the only option row and $j\ne h$,
+there is a listing from $a_j$ to an option at $h$. This also holds
+if $j=h$ is an end row.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For~\blabel{\ref{it:ret}} the first two cases are perimeters with
+any options inserted at the turn. Otherwise let $i<k$ be the first
+and last option rows. Choose a simple path of options from $i$ to
+$k$, trimming it at the last visit to $i$ before first reaching $k$.
+Go from $a_1$ to $a_i$, take the unused options at $i$, the chosen
+path and the unused options at $k$. Use the perimeter from $k$ to
+$N$ and back. Snake down through $k-1,\ldots,i+1$, inserting the
+unused options. The choice of initial rail at $k$ lets us arrive
+at $b_i$ and return to $b_1$.
+
+For the prescribed optional end start instead at $z$ in row $1$,
+follow a simple optional path to its first visit to $k$, and use
+the remaining options there. Follow the same perimeter and descending
+snake, choosing to arrive at $b_1$. Visit any unused options of
+row $1$ and end at $a_1$. Reversing gives the assertion.
+
+For~\blabel{\ref{it:entry}}, if there is no option in $[j,N]$,
+use its perimeter and then snake down through the lower rows.
+If all options lie in $[j,N]$ and occupy at least two rows, use
+part~\blabel{\ref{it:ret}} on that interval and again snake down.
+If options occur only in row $1$ and $j=1$, take a perimeter and
+finish with the options there. Otherwise let $i<j$ be the last
+option row below $j$, and let
+$k\ge j$ be the last option row. Reserve a simple optional path from
+$k$ to $i$, trimmed as before. Starting at $a_j$, snake through
+$j,\ldots,k-1$, use the perimeter on $[k,N]$, and take the unused
+options at $k$, the reserved path and the remaining options at $i$.
+Use the perimeter from $i$ to $j-1$ and back, then snake down to
+row $1$. The open interval $(i,j)$ has no options.
+
+For~\blabel{\ref{it:single}}, use the perimeter from $j$ towards
+the end away from $h$, snake through the rows strictly between $j$
+and $h$, and use the other perimeter starting at $h$. Finish with
+all its options. For $j=h$ an end row one perimeter suffices.
+\end{proof}
+
+We shall sometimes need to traverse a prescribed extra path between
+two vertices in one copy of a graph.
+With no options the two rails and their rungs give the Cartesian
+product $M\square K_2$: two copies of $M$ with corresponding vertices
+joined.
+\begin{lemma}[A prescribed path between two rungs]\label{lem:chord}
+Let $v_1,\ldots,v_N$ be a Hamilton path of $M$, with
+$v_jv_N\in E(M)$ for some $1<j<N$. Add to $M\square K_2$ a path
+from $(v_1,1)$ to $(v_j,1)$ with new internal vertices. There is
+a listing from $(v_1,0)$ to $(v_N,1)$ using this entire path.
+\end{lemma}
+\begin{proof}
+Cross at $v_1$, use the added path, descend in copy $1$ to $v_2$,
+cross to copy $0$ and ascend to $v_j$. Use the edge to $v_N$ in
+copy $0$, descend to $v_{j+1}$, cross, and ascend in copy $1$ to
+$v_N$. Each copy of the two intervals $[2,j]$ and $[j+1,N]$ has
+been traversed once.
+\end{proof}
+
+\section{Prescribed ends on shorter lines}\label{sec:reduction}
+
+At $n=1$ the assignment graph is a clique. At $n=2$, after
+merging parallel labels, it is the three-state path of the triangle
+in \sect{sec:intro}. This proves the first two cases of
+\thm{thm:line}. Fix $n\ge3$ and assume $\HH(j)$ for all $1\le j<n$.
+We need some freedom to change the ends of these shorter listings.
+For example, the last step of a prefix may lead out in one row but
+not in the next.
+A \emph{shorter line} has fewer than $n$ vertices other than the
+root. We use the same notation on translated intervals. In particular,
+when $1,\ldots,t$ are made temporary roots, the exterior left exit
+is the step from $t+1$ to $t$.
+
+\subsection{Inward states}
+Point all vertices along the line towards position $i$ and take
+an exit $e$ there. Write $\DD_i(e)$ for this \emph{inward state}: it
+takes right steps before $i$, uses $e$ at $i$, and takes left
+steps after $i$. We suppress $e$ when it is clear. Thus $\LL$
+and $\RR$ are inward states. A \emph{forward jump} is an arc $i\toarc d$ with $d\ge i+2$; a backward jump is defined
+by reflection.
+
+\begin{lemma}[Duplicated exit]\label{lem:duplicate}
+On a full line of size $k\le n$, two distinct exits at $k$ give
+a listing between the two corresponding right states. The reflected
+assertion holds at $1$.
+\end{lemma}
+\begin{proof}
+For $k=1$ this is a clique. Otherwise make $k$ a temporary root.
+Order the remaining full line from right to left by $\HH(k-1)$.
+The two exits are universal choices at $k$. An additional choice at $k$ is
+possible exactly when it is an exit or the trajectory from its head
+avoids $k$. The set of rows permitting that choice, its \emph{support},
+contains the last row and is connected: set the coordinates
+$1,\ldots,k-1$ in increasing order to their left steps. Each change
+gives the changed vertex a path to $0$ avoiding $k$ and does not
+destroy any such path. All optional labels meet in the last row,
+so \lem{lem:returns}\blabel{\ref{it:ret}} applies.
+\end{proof}
+
+\begin{lemma}[Internal exit]\label{lem:inward}
+If a full line of size $k\le n$ has an exit at $1<i<k$, it admits
+listings $\LL\fromto\RR$, $\DD_i\fromto\RR$ and $\LL\fromto\DD_i$.
+\end{lemma}
+\begin{proof}
+Cut the line just beyond $i$. The exit $e$ at $i$ will serve as
+a right exit for the prefix until the very last row, when we can
+use the actual step to $i+1$.
+
+Apply the projection rule with $I=[1,i]$. The exterior on $[i+1,k]$
+is a shorter full line, which we list from left to right.
+Each prefix is full by the given exit at $i$. Alternate
+listings between $\LL$ and $\RR_e$ on the prefix, starting at
+whichever of them is required. Their labels are independent of
+the row. On the final row the step $d:i\toarc i+1$ projects to a
+second exit at $i$. Finish at $\RR_d$ from $\LL$ by $\HH(i)$ or
+from $\RR_e$ by \lem{lem:duplicate}. In particular the parity
+of the row count imposes no restriction. This proves the first two
+claims. Reflection and reversal give the third.
+\end{proof}
+
+We record the additional freedom used later to order blocks according
+to the first departure from the right steps.
+\begin{lemma}[Two prescribed inward states]\label{lem:inwardpair}
+On a shorter full line, any two inward states at different positions
+can be joined by a listing. If there are no forward jumps, this
+also holds for two distinct inward states at the same position.
+\end{lemma}
+\begin{proof}
+Let the exit positions be $p<q$. If $p=1$, prescribe its exit
+as the left step and apply \lem{lem:inward} or the induction
+hypothesis. Otherwise repeat the prefix construction of
+\lem{lem:inward} through $p$, starting at its right state. List
+the exterior from left to the inward state at $q$. This is
+possible by \lem{lem:inward}, $\HH$ on the exterior, or
+\lem{lem:duplicate} if $q=p+1$: the prescribed exit is different
+from the exterior left step to $p$. At the finish $p+1$ leads
+to the root, so the same duplicated-exit argument at $p$ applies.
+
+For two different exits at the same position $p$ only $1<p<k$
+needs proof. Make $p$ a root. With no forward jumps the part
+$[1,p-1]$ cannot reach $[p+1,k]$ without visiting $p$. Hence
+the base is a product of two full lines: an arc from the second
+part to the first always leads to a root. Order the first from
+right to left, and alternate listings of the second starting at
+left. The initial row is the common restriction of the two inward
+states. The two exits at $p$ are universal. The other choices
+are connected through the row with the first part all left and
+the second all right: correct the first part from left to right
+and the second from right to left. Every changed vertex then
+reaches $0$ without $p$. There is an option on the last row,
+namely $p\toarc p-1$. Apply \lem{lem:returns}\blabel{\ref{it:ret}}.
+\end{proof}
+
+\subsection{Breaking a directed cycle}
+A \emph{one-ended line} on $[1,k]$ has the two directions of each
+consecutive pair and an exit at $1$, but it need not have an exit
+at $k$. A \emph{closing label} is a distinguished $c:k\toarc1$.
+It is separate from the left step when $k=2$. For an exit at $i$,
+write $\EE_i$ for the state taking that exit and otherwise following
+the cycle $1,2,\ldots,k,1$. We write $\EE=\EE_1$, using the specified
+left exit. For $k=1$ disregard the closing loop and interpret a break
+as one exit.
+
+An inward state and a break at the same exit need not agree. On
+four positions with an exit at $3$ and closing label $4\toarc1$,
+the two parent words are
+\[
+                \DD_3=2303,\qquad \EE_3=2301.
+\]
+In the first word $4$ goes straight to $3$. In the second it goes
+via $1$ and $2$ (Figure~\ref{fig:break}). The next lemma allows the break to occur anywhere
+on a specified cycle. Later we must sometimes force it to occur
+at $1$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,
+  v/.style={circle,draw=inkblue,minimum size=5.6mm,inner sep=0pt},
+  arc/.style={-{Stealth[length=1.6mm]},line width=.65pt,inkblue},
+  alt/.style={arc,ochre,line width=.9pt}]
+\foreach \shift/\kind in {0/D,7/E}{
+ \begin{scope}[xshift=\shift cm]
+  \foreach \i in {1,...,4} \node[v] (p\kind\i) at (1.18*\i,0) {$\i$};
+  \node[v,rectangle,fill=inkblue!6] (p\kind0) at (3.54,1) {$0$};
+  \node[anchor=east,inner sep=0pt] at (.48,0) {$\mathsf{\kind}_3$};
+  \draw[arc] (p\kind1) -- (p\kind2);
+  \draw[arc] (p\kind2) -- (p\kind3);
+  \draw[arc] (p\kind3) -- (p\kind0);
+ \end{scope}
+}
+\draw[alt] (pD4) -- (pD3);
+\draw[alt] (pE4.south) .. controls +(0,-.85) and +(0,-.85) .. (pE1.south);
+\end{tikzpicture}
+\caption{Two ways to use the exit at $3$. Only the parent of $4$
+differs. The closing label $4\toarc1$ belongs to the break on the right.}
+\label{fig:break}
+\end{figure}
+
+\begin{lemma}[Partial cycle]\label{lem:partial}
+A shorter one-ended line has a listing from $\LL$. Given a
+distinguished $k\toarc x$ with $1\le x<k$, separate from the
+ordinary left step, the listing can end at a state using all but
+one of the labels of the cycle
+\[
+                x\toarc x+1\toarc\cdots\toarc k\toarc x .
+\]
+In particular, for $x=1$ it can end at some $\EE_i$.
+\end{lemma}
+\begin{proof}
+Allow $x=k$ as a vacuous condition and induct on $k$. For $k=1$
+use the exit clique. Let $t$ be the last position with an exit.
+If $t=k$ use $\HH(k)$: the right state omits just the closing
+label when $x<k$. If $t=1$, an exit at $1$ is forced.
+For $x=1$ the remaining line is full via the closing label; for
+$x>1$ use induction there. Expand the first-coordinate clique over
+its listing, starting with the prescribed exit.
+
+Suppose $1<t<k$. Make $[1,t]$ roots. The prefix in each row is
+full via the exit at $t$. If $t<x$, apply the induction on $k$ to
+the exterior and alternate the prefix listings. The entire cycle
+is exterior. If $t\ge x$, the exterior is full with right exit
+$k\toarc x$. List it from left to right. With an odd number of
+rows the alternating prefix listings end through the exit at $t$,
+as required. For $t=x$ either parity works, since in the last row
+$t\toarc t+1$ projects to a loop.
+
+There remains the case $x<t$ and an even number of rows. The final
+row is entered at the right state through the exit at $t$. Delete
+the label $d:t\toarc t+1$ in this row only. The remaining line
+is full; list it from right to left. This accounts for every state of the row not using $d$.
+Now switch the last left step to $d$, which projects to $t\toarc x$. With this choice fixed,
+contract $t$ to $x$. The label $t-1\toarc t$ closes the shorter
+cycle at $x$ (a loop if $t-1=x$). Apply the induction on $k$
+starting at left. Restoring $d$ and the exterior steps gives exactly
+the required cycle with one label missing. For $x=1$ the missing
+label must have been replaced by an exit: all other vertices lead
+to its tail along the cycle, so any other choice creates a cycle.
+\end{proof}
+
+\casehead{Two colours of roots}
+Suppose the roots are red or blue. We can restrict the listing to
+states in which $v$ reaches a blue root by a change of heads:
+redirect every arc ending at a red root so that it ends at $v$.
+The new assignments are exactly those satisfying the requirement.
+Indeed, restoring the exits cannot create a cycle. Conversely, a
+new cycle must use a redirected arc, so it must visit $v$. Such
+a cycle forms exactly when the old trajectory from $v$ ended at red.
+We shall use this rule also with just one distinguished exit of
+a given colour.
+
+\begin{corollary}\label{cor:colour}
+In a shorter line with two absorbing roots, let the left step at
+$1$ lead to the first root and the right step at $k$ to the second.
+Fix $x$. Among states where $x$ reaches the first root there is
+a listing from $\LL$ to a state adjacent to one where $x$ reaches
+the second. Among the latter states there is a listing from $\RR$.
+\end{corollary}
+\begin{proof}
+Redirect all exits to the second root to $x$, retaining their labels.
+Apply \lem{lem:partial} with the old right exit as the closing label.
+At the finish, restore the original heads and change the one missing
+cycle step to its prescribed value. The trajectory from $x$ now ends
+at the second root, so the change creates no cycle. When $x=k$ just
+take the right exit there. Reflect for the other class.
+\end{proof}
+
+\begin{lemma}[Clockwise to right]\label{lem:ER}
+On a shorter full line with a closing label there is a listing
+$\EE\fromto\RR$.
+\end{lemma}
+\begin{proof}
+More generally, in a shorter one-ended line with a closing label
+one can start at $\EE$ and end at an inward state. For $k\ge2$,
+if the last vertex has an exit, one can prescribe the right state
+through any such exit. For $k=1$ take the exit clique in any order
+beginning at the prescribed exit and ending at a distinct prescribed
+exit if there is one; a singleton needs no change.
+
+Induct on the size $k$ and let $t$ be the last position with an
+exit. For $t=1$ remove the first vertex, list the remaining full
+line from right to left, and alternate the orders of the exit clique
+at $1$. For $1<t<k$ make $[1,t]$ roots. Order the exterior from
+left to right through the closing label, choosing the initial
+direction of the prefix listings so that the last row starts at
+the right state through the exit at $t$. In this row $t\toarc t+1$
+projects to $t\toarc1$, so the smaller assertion joins that state
+to the clockwise break at $1$. Reverse the result. Its other end
+is $\LL$ or $\DD_t$.
+
+If $t=k$, start in the layer using $c:k\toarc1$. Contracting $k$
+to $1$ gives a one-ended line of size $k-1$ with closing label
+$k-1\toarc k$. Use the smaller assertion from its break at $1$
+to an inward state at some $i<k$. Switch $c$ to the left step at
+$k$; this gives the same inward state in the full line with $c$
+deleted. That line has size $k<n$, so $\HH(k)$ or
+\lem{lem:inward} completes the listing to $\RR$. The two layers
+just traversed partition the states.
+\end{proof}
+
+\subsection{The choice of a prefix}
+Return to size $n$. Merge parallel copies and apply
+\lem{lem:inward} if any internal position has an exit. Otherwise
+we seek a proper prefix with a closing label. We want this prefix
+as long as possible, so that no exterior vertex can point directly
+to $1$. First we dispose of endpoints with only two choices.
+
+\begin{lemma}[An endpoint with two choices]\label{lem:binary}
+If an endpoint has only its two prescribed choices, then $\HH(n)$
+holds for this line.
+\end{lemma}
+\begin{proof}
+By reflection take the endpoint to be $n$. Make $n$ a root and
+put $m=n-1$. Partition the rows according as $m$ reaches $0$ or
+$n$. In the first class both choices at $n$ are possible, since
+$m$ avoids $n$; in the second, the step back to $m$ would create
+a cycle.
+
+In the first class redirect every exit into $n$ to $m$.
+This gives a one-ended line. Traverse the listing of
+\lem{lem:partial} starting at left with $n\toarc m$, switch to
+$n\toarc0$ and return along its reverse. In the second class
+$n\toarc0$ is forced. Redirect all exits to $0$ to $m$ instead
+and reflect the order of the vertices. This gives a one-ended
+line with closing label given by the old $1\toarc0$ and left
+exit given by $m\toarc n$. The listing from \lem{lem:partial}
+in reverse joins on: its clockwise break uses precisely the old
+left steps except for one label leading to $n$. At the other end
+we have the original $\RR$.
+\end{proof}
+
+\casehead{Arcs in both directions between the ends}
+We may henceforth suppose that both endpoints have at least
+three choices. If both $1\toarc n$ and $n\toarc1$ occur, partition the states
+according as the exit used is the left one only, both, or the right
+one only. The first class is a full line on $[2,n]$ rooted at $1$,
+with right exit $n\toarc1$. List it from left to right and switch
+$n$ to its exit. The middle class is a full line on $[2,n-1]$ with
+both ends fixed outside it. List it from right to left, then change
+$1$ to $1\toarc n$. The final class is a full line on $[1,n-1]$
+rooted at $n$ and is entered at left. Its right state finishes
+the listing. All three uses of the line theorem are at smaller sizes.
+
+\casehead{Only the second vertex can point to the first}
+Reflect if necessary so that $n\toarc1$ is absent. Suppose
+only $2$ can point to $1$. We combine the first two choices,
+recording the path followed by $2$: it either goes via $1$
+or bypasses it. On $[2,n]$ replace the choices
+at $2$ by
+\[
+ \{A_d:d\text{ is a head at }1,\ d\ne2\}\ \cup\
+ \{B_b:b\text{ is a head at }2,\ b\ne1\},
+\]
+with heads $d,b$ respectively. This is a shorter full line with
+left choice $A_0$ and right choice $B_3$ at $2$. An $A_d$ state lifts
+uniquely to parents $(d,1)$ at the first pair. A $B_b$ state lifts
+to $(d,b)$ for every possible $d$, since no vertex then points to
+$1$. In a listing of the shorter line, every maximal run of $B$ states
+can be traversed through its cliques with the boundary labels
+prescribed by the neighbouring $A$ states, and with final label
+$2$ at $\RR$. There are at least three labels by \lem{lem:binary}.
+For a singleton run the prescribed labels differ: otherwise the
+two neighbouring $A$ states would be identical, and the final
+label $2$ cannot be prescribed by an $A$ state. This proves the
+claim by the clique construction of \sect{sec:paths}.
+
+\casehead{The remaining prefix}
+For the rest of the induction we may thus take
+\begin{equation}\label{eq:prefix}
+ r=\max\{i:i\toarc1\text{ is available}\},\qquad
+ 3\le r<n .
+\end{equation}
+There are no internal exits in the original line, and at least
+three choices at $1$. Crucially, an exterior trajectory cannot
+enter $[1,r]$ for the first time at $1$.
+
+\section{Active labels and exceptional rows}\label{sec:classes}
+
+Fix the prefix $[1,r]$ of~\eqref{eq:prefix}. In each exterior row
+we know how to start at $\LL$ and finish with a break somewhere on
+the cycle, by \lem{lem:partial}. The break must be at the \emph{same}
+place in adjacent rows if we are to change just an exterior parent.
+We shall use the break at $1$, namely $\EE$.
+
+The following proposition supplies these ends for most rows. Its
+first assertion also specifies an edge into which a detour may be
+inserted. On a first reading it suffices to note what changes on
+that edge: only the first choice, with every later position pointing
+right. We count exit labels separately even when their heads agree.
+
+\begin{proposition}[The clockwise endpoint]\label{prop:C}
+Let $3\le k<n$. In a one-ended line with a closing arc $c:k\toarc1$
+there is a listing $\LL\fromto\EE$ in each of the following cases:
+\begin{enumerate}
+\item\label{it:c1} There is an exit at $k$ and a forward jump.
+\item\label{it:c2} There is an exit at $k$ and an internal exit.
+\item\label{it:c3} There is an internal exit but no exit at $k$,
+and either there are at least three labels at $1$ or there are
+no forward jumps.
+\end{enumerate}
+In case~\blabel{\ref{it:c1}}, for simple choices without internal
+exits, one can require an edge changing the first label with
+$2,\ldots,k$ pointing right through the exit at $k$. This can be
+the penultimate edge followed by a change at $k$, except possibly
+when $1\toarc k$ occurs and no $i\toarc k$ occurs for
+$2\le i\le k-2$. In that exceptional case the marked edge still
+exists if the only parallel copies allowed are of $k-1\toarc k$;
+a prescribed copy can be used both on the edge and at $\EE$.
+\end{proposition}
+
+We defer the proof for lines with a right exit to
+Sections~\ref{sec:twoends} and~\ref{sec:internal}, and for lines
+without one to Sections~\ref{sec:oneend}--\ref{sec:cross}. In
+particular, the proposition will use only $\HH(j)$ for $j<n$.
+
+\casehead{A convention on parallel labels}
+In all three cases a
+state with $1\toarc2$ exists: follow the right steps up to an exit
+other than the left one, then take left steps. Consequently the
+occurrences of the left exit at the two prescribed ends are in
+distinct runs. All other prescribed labels are disjoint. Thus
+parallel copies can be restored after a construction, provided the
+hypothesis used in the construction was retained. This argument
+alone does not preserve a mark in a prescribed copy; we treat
+that additional requirement separately in \sect{sec:hosts}.
+
+\subsection{Two orders of the exterior assignments}
+Make $[1,r]$ roots, with $r$ as in~\eqref{eq:prefix}. List the
+exterior assignments from left to right by $\HH(n-r)$. This is
+the \emph{main order}. Denote its last row, the all-right exterior
+assignment, by $y^*$. Each projected prefix retains
+\[
+        a:1\toarc0,\qquad c:r\toarc1
+\]
+and all its left and right steps between consecutive vertices.
+Every label of $1$ survives, since no exterior path first enters
+the prefix at $1$. The two prefix states $\LL$ and $\EE$ therefore
+have fixed original labels in all rows. In the last row the
+boundary step $e_0:r\toarc r+1$ gives a right exit as well. We
+shall alternate paths between $\LL$ and $\EE$ up to the last row,
+and there finish through $e_0$ by $\HH(r)$ or \lem{lem:ER}.
+
+An arc $b:i\toarc d$ with $i\le r<d$ is \emph{active} in $y$
+if the exterior trajectory from $d$ reaches $0$ rather than the
+prefix. Thus $b$ is an exit of the projected line in exactly the
+rows in which it is active. We shall use a separate
+\emph{auxiliary order} on these rows. It is tempting to obtain it by deleting
+the inactive rows from the main order. This can destroy adjacency.
+
+\casehead{Why a second order is needed}
+Take $n=6$ with extra labels $1\toarc4$, $3\toarc1$, $4\toarc6$
+and $6\toarc2$, so $r=3$. Write the parents of $4,5,6$ as a word.
+One possible main order is
+\[
+        345,\ 340,\ 342,\ 362,\ 360,\ 660,\ 640,\ 642,\ 662,\ 562,\ 560 .
+\]
+Indeed the three coordinates have $3,2,3$ choices. Of the $18$
+words, three contain the two-cycle on $4,5$, three the two-cycle
+on $5,6$, and one the cycle $4,6,5,4$. These are disjoint exclusions.
+The label $1\toarc4$ is active in $660,640,560$ only. But $640$
+and $560$ differ twice. Reorder these rows as $560,660,640$ and
+each pair of neighbours differs just once.
+
+\begin{lemma}[Rows sharing an exit]\label{lem:active}
+For each such label $b$, the exterior rows in which it is active
+have a Hamilton ordering starting at $y^*$. Between any two adjacent
+exterior rows all prefix labels whose projected heads change have
+the same old head and the same new head, counting projected loops
+before discarding them.
+\end{lemma}
+\begin{proof}
+Redirect all exterior arcs into the prefix to $d$. By the two-colour
+rule this selects exactly the active rows. Read the exterior in
+reverse index order; it is a one-ended line with left exit $n\toarc0$.
+Use \lem{lem:partial}. For the second assertion the exterior
+assignments differ at one vertex, say $q$. A trajectory that never
+reaches $q$ is unchanged. All other trajectories have the same
+continuation from $q$ in the old row, and again in the new row.
+\end{proof}
+
+Thus two rows consecutive in an auxiliary order permit a transfer
+whenever we keep the same prefix labels. We can use such a transfer
+to leave one row and come back to it without changing the main order.
+
+\subsection{A classification of the prefix rows}
+There are two obstructions to the prescribed ends. The first is
+the parity of a ladder, as in Figure~\ref{fig:rails}. For the second
+we need a clique that can be identified in different rows.
+
+Suppose $e$ at $r$ is active. Fix the right steps at $2,\ldots,r-1$
+and the exit $e$ at $r$. Any first label is possible: its new head
+is either $0$ or a vertex that follows these steps to $0$. Varying
+the first label gives a clique $K_e$ with at least three vertices,
+the same original choices in every row carrying $e$. A \emph{mark for $e$}
+is any edge within $K_e$. We call a line \emph{bare} if it has
+only its two prescribed choices at each position.
+
+\begin{lemma}[The two exceptional row types]\label{lem:rowclass}
+Every row other than $y^*$ admits a prefix listing
+$\LL\fromto\EE$ except in the following two cases.
+\begin{description}
+\item[Type A.] The only exits are $a,b$ at $1$, and, with $1$ a
+root, the line on $2,\ldots,r$ with right exit $c$ is bare.
+Here $r$ is odd. Reserve the layer using $b$.
+\item[Type F.] There are just two exits, $a$ at $1$ and $e$ at $r$.
+There are no forward jumps and no duplicate right steps at
+$2,\ldots,r-1$. At $1$ there are at least two labels pointing
+to $2$. Reserve $K_e$, including the vertex with first label $a$.
+\end{description}
+In both exceptions the unreserved part has a listing
+$\LL\fromto\EE$. Neither exception occurs at $y^*$.
+\end{lemma}
+
+\begin{proof}
+\casehead{All exits at the first vertex}
+If only $1$ has exits it must use one of them. The row is a product
+of a clique on these exits with the full line $M$ on $2,\ldots,r$,
+whose extreme steps both lead to $1$. Use $\HH(r-1)$ on $M$.
+For one exit this listing already has the required ends. For at least three use the
+clique construction of \sect{sec:paths} with label $a$ prescribed
+at both ends; the base has at least two states. For two exits
+use a snake when the number of base
+states is even, or \lem{lem:parity} when $M$ is nonbipartite. Any
+additional label of $M$ gives a triangle: fix all earlier positions
+to the left and all later ones to the right, and vary the label
+at its tail. Thus only the bare line remains. Its $r-1$ positions allow $r$
+cuts between left and right steps. Only consecutive cuts differ in
+one choice, so the base is a path on $r$ vertices. For $r$ odd
+this is type A. Keep its $a$ copy and reserve its $b$ copy.
+
+\casehead{An exit beyond the first vertex}
+An internal exit is covered by \prop{prop:C}, since all first
+labels survive. Suppose now that the only exit positions are $1,r$.
+A forward jump is covered by the same proposition. Without a forward
+jump the first departure from the right steps on a trajectory
+starting at $2$ and avoiding $1$ must be an exit at $r$: any
+backward step to a vertex at least $2$ would form a cycle.
+In other words, $1\toarc2$ is possible precisely over the choices
+that go all the way right from $2$ and then exit at $r$.
+
+We give the constructions for this last situation in detail because
+we shall need marks in them. Fixing $1$ at $a$ gives a base $M$ on
+$2,\ldots,r$ with right exit $c$; the actual exits at $r$ are
+additional copies of that exit in $M$.
+
+\casehead{Two exits at $1$}
+Keep just two exits $a,b$ at $1$, one label $j:1\toarc2$, one exit
+$e$ at $r$, and no other parallel copies. Choose a left-to-right
+listing of $M$ whose last two states take the right steps through
+$e$ and $c$, respectively: delete $e$, apply $\HH(r-1)$, then
+expand the runs of $c$ in the indicated final order. The label
+$j$ is possible only over the penultimate state. Use a snake on
+$a,b$, inserting $j$ between these labels there. If the ending
+label would be $b$, correct the parity strictly before those last
+two rows. Indeed the three choices $r\toarc r-1,c,e$ with the
+other positions of $M$ pointing left give a triangle there, since
+$r\ge3$. Apply the even-distance chord of \lem{lem:parity} in
+that segment. This yields a listing with a horizontal three-vertex
+path on $a,j,b$ in $K_e$.
+
+\casehead{One exit at $1$}
+There are at least two copies of $1\toarc2$. For now retain one.
+If there are two exits at $r$, retain those two; alternatively
+retain one exit at $r$ and a doubled immediate right step at some
+$i\in[2,r-1]$ if available. Suppress other parallel copies.
+In either case there are exactly two base states admitting
+$1\toarc2$. They can be made consecutive. For two exits at $r$,
+expand $c$ to end with the two exit copies followed by $c$.
+For a doubled right step first delete $e$, and expand that step
+so that the two copies of the right state come last. Restore $e$
+as a copy of $c$ in order $c,e$ on the penultimate state and
+$e,c$ on the last one. Replace the edge between the two admissible
+states by a detour through their two copies with $1\toarc2$.
+This lists the whole row. Restore suppressed labels by runs.
+
+If neither duplication is available we are in type F. The only
+states with first choice different from $a$ belong to $K_e$.
+To list the remainder fix $a$, delete $e$, use $\HH(r-1)$ on
+$M$ through $c$, then restore the $e$ copy of each $c$ state
+except the final one. This is the omitted-copy construction of
+\sect{sec:paths}; it removes precisely the $a$ vertex of $K_e$.
+
+Finally, in $y^*$ the label $e_0$ is active, and the extra choice
+at $1$ either remains a forward jump or becomes an exit. Neither
+exception can occur.
+\end{proof}
+
+\casehead{Why both exceptions are necessary}
+At $r=3$, type A gives the two rails over three rows on the left
+of Figure~\ref{fig:rails}, but the required ends are $a_1,a_3$.
+In general, in type A the two copies of the bare path form a bipartite graph
+of even order, with $\LL$ and $\EE$ in the same part since $r$ is
+odd. A Hamilton path on an even number of vertices in a bipartite
+graph must end in opposite parts.
+
+In type F only the vertex of $K_e$ with first label $a$ has a
+neighbour outside the clique: any change at a later position
+with $1$ pointing to $2$ would make a cycle. Neither prescribed
+end lies in $K_e$, so a path between them cannot cover the clique
+without repeating this vertex. By reserving the whole clique,
+including the vertex with first label $a$, we can later enter
+and leave it on any two distinct first labels.
+
+\subsection{Insertion of the reserved paths and cliques}\label{sec:insert}
+The reserved states do not have to be visited when we reach their
+row in the main order. We only need an adjacent row containing two
+suitable states from which to enter and leave the reserved set.
+
+\casehead{Pairing the reserved paths}
+For each $b$ separately, take the order of \lem{lem:active}.
+In each maximal consecutive run of type A rows for $b$, form
+pairs starting from the end. If one row is left, pair it with its
+immediate predecessor $g$, which exists since $y^*$ comes first
+and is not exceptional. For example, after a row $g$ followed
+by three such rows $y_1,y_2,y_3$, pair $y_2$ with $y_3$ and
+$y_1$ with $g$. The row $g$ is not of type F, since $b$ is active, and
+cannot be of type A with a different label. We call $g$ a
+\emph{host}. For a fixed $b$ it receives at most one such request.
+Write $\LL_b,\EE_b$ for the common ends with $b$ replacing $a$.
+
+For two paired A rows the two $b$ paths form a cycle by matching
+their $\LL_b$ ends and their $\EE_b$ ends. Insert this cycle into
+the $a$ path of one of the two rows by a square splice on any edge
+of its bare path, including an end edge. For a request at a host
+$g$ there are two possibilities.
+\begin{enumerate}
+\item \emph{Delete $b$ at $g$.} Remove this layer from the host
+before constructing its main path. The removed layer has its own
+listing $\LL_b\fromto\EE_b$ by $\HH(r-1)$, since fixing the active
+exit $b$ makes $1$ a root for the remaining choices. Pair it with
+the reserved layer of the A row as above, splicing on the A side.
+Only the ends have to match between the two rows.
+\item \emph{Keep $b$ at $g$.} Use a temporary edge
+$\LL_b\EE_b$ in the host listing. Replace it by the two transfers
+to the A row and the entire reserved path there. The temporary
+edge itself need not be present in the assignment graph. Only
+the two transfers and the intervening path are used in the final
+listing.
+\end{enumerate}
+
+\casehead{Inserting the reserved cliques}
+For each $e$ take the active order for $e$. For every
+maximal run of type F rows with exit $e$, ask the preceding host
+$g$ for a mark in $K_e$. This host cannot be of type A or of
+type F for a different label. If the mark is $uv$, cross from
+$u$ to its copy in the first reserved clique, visit that clique
+ending at the copy of $v$, and cross back to $v$. The two transfers
+change only the exterior parent. Insert each further clique on a
+horizontal edge of the preceding clique path, that is, on an edge
+changing only the first label. The size is at least three,
+and distinct $e$ give disjoint cliques.
+
+Each operation preserves the two ends of the main path in the
+row where it is performed. The auxiliary orders are used only to
+select adjacent pairs; two such rows need not be consecutive in
+the main order. What remains is to satisfy all requests
+\emph{at once} at any given host. In particular, deletion of $b$
+must not remove a needed mark.
+
+
+\section{Simultaneous insertions}\label{sec:hosts}
+
+A host can receive a request to remove a layer with first label
+$b$ and another request to use an edge of a clique $K_e$. If that
+edge uses $b$, the two requests conflict. Example~\ref{ex:host}
+below shows both requests reaching the same host.
+
+We begin by constructing the needed marks when no first label
+is deleted. We then decide which first labels to keep. We handle
+$y^*$ separately, since there the listing must finish at the
+right state rather than at a clockwise break.
+
+\subsection{Preserving the marks}
+Consider a nonfinal host $g$ with at least one request of type F.
+In this subsection we keep all first labels. A mark must use the
+\emph{original} right steps, not merely labels projecting to them.
+For example, if a right step and a jump project to the same head,
+the jump need not have that head in the adjacent exceptional row.
+
+\casehead{A forward jump at the first vertex}
+If some first label in $g$ is a forward jump to $h\ge3$, it pointed
+to $2$ in the adjacent F row. By \lem{lem:active} the change of
+heads was from $2$ to $h$, so the exits are unchanged. In particular
+there is just one right exit $e$ and no internal exit. Of the
+right steps at positions $2,\ldots,r-1$, only the step at $h-1$
+can have acquired parallel copies.
+
+If $h=r$ and there is no jump $i\toarc r$ for $2\le i\le r-2$,
+keep all copies of the step at $r-1$ and simplify the rest.
+The last assertion of \prop{prop:C} supplies a mark in $K_e$ using
+the prescribed copy. In all other cases simplify and use the
+penultimate edge supplied by \prop{prop:C}. Write the last three
+states of the simplified listing as $p,q,\EE$, with $pq$ the
+mark. When expanding the step at $h-1$, prescribe the ordinary copy
+at the entrance to the block over $q$ and at the exit from the
+block over $\EE$. Opposite orders on these two blocks achieve
+this. Continue backwards in the run, so the block over $p$ ends
+on that same copy and the edge to the block over $q$ is a mark.
+The start of the run is free since $\LL$ lacks the step.
+No other nonfirst label on that edge needs expansion. Restore
+first labels last, retaining a horizontal edge in $K_e$.
+
+\casehead{A repeated first choice}
+If there is no forward jump out of $1$, all its labels point to $0$
+or $2$, with one of these choices repeated. Whenever the simplified
+problem is solved, restoring this choice last provides a mark in
+\emph{every} $K_e$. Indeed the copy of the appropriate first label
+over the designated right steps through each $e$ expands into a
+clique path. This applies if there is an internal exit or a forward
+jump elsewhere, by \prop{prop:C}. It applies also when there
+is just one first exit and the construction in
+\lem{lem:rowclass} uses a doubled right exit or a doubled right
+step. In either case restore the extra copies of $1\toarc2$ last.
+
+\casehead{Preserving a three-vertex block}
+There remains the construction on $a,j,b$ in \lem{lem:rowclass}
+when there are at least two exits at $1$. We record precisely how
+to retain its three consecutive vertices over the right steps
+through $e$. When expanding a right step of that block, treat the
+three vertices as a unit. Over each copy visit the three letters
+in a path, matching the last letter to the first over the next
+copy. The original entrance and exit letters of the unit are
+different, so the clique construction of \sect{sec:paths} applies.
+Choose the last copy of the unit by working back from the prescribed
+end $\EE$ of the run if necessary. The first copy is free, since
+$\LL$ does not use this right step. Match the ordinary parts of
+the run on the two sides. For the next expansion retain the unit
+over the prescribed ordinary step. Finally expand $e$ itself in
+the same way, now with both ends of its run free. This gives a
+three-vertex block over the ordinary steps for each right exit.
+Extra first labels may again be restored last: replacing a vertex
+of a marked block by a clique path still leaves an edge in the
+same $K_e$. We shall use this construction also with a temporary
+edge outside the expanded runs.
+
+\subsection{Hosts adjacent to a row of type A}
+Now let a nonfinal host have one or more requests for first exits
+$b$. In the adjacent A row, every label at $2,\ldots,r$ other than
+the bare steps was a loop. By \lem{lem:active}, any extra nonloop
+labels there in the host have a \emph{single} tail $i$ and a single
+new head $h$: the common old head had to equal their tail.
+Thus we need only consider four possibilities: no new label, one
+new nonzero head, an internal exit, or an exit at $r$. First try
+deleting all requested exits $b$. If this fails we keep one and
+specify the temporary edge that its reserved path will replace.
+
+\casehead{No extra label at $2,\ldots,r$}
+Only exits can be used at $1$. The product with the bare path is
+settled as in \lem{lem:rowclass}, unless just two exits $a,d$
+remain. In that case keep one requested $b$ as well. On the $r$
+positions of the bare path take
+\[
+ a_1,d_1,\ldots,d_r,b_r,\ \boxed{b_1},\
+ \mathcal S_{2,r-1},a_r ,
+\]
+where the edge preceding the boxed vertex is temporary and
+$\mathcal S_{2,r-1}$ is the snake on $b,a$ through $2,\ldots,r-1$
+starting with $b_2,a_2$. Since $r$ is odd this ends at $a_{r-1}$.
+There is no request for a right mark.
+
+\casehead{An extra label with $h\ne0$}
+No exit changed, so the first exits are exactly $a,b$.
+After deleting $b$ fix $a$ and apply $\HH(r-1)$ to the base.
+
+\casehead{An extra exit at $i<r$}
+If at least three first labels remain, use
+\prop{prop:C}\blabel{\ref{it:c3}}. Otherwise only $a,1\toarc2$
+remain, and there are no forward jumps. The same assertion applies.
+
+\casehead{An extra exit at $i=r$}
+The only extra base labels are right exits. A forward jump out
+of $1$ is covered after deletion by
+\prop{prop:C}\blabel{\ref{it:c1}}. In this case no type F request
+is possible: such a jump would force the first exits to be unchanged
+from the F row, whereas the host has at least two. Without such a
+jump, if at least two first exits remain use the three-vertex blocks
+just constructed.
+
+Suppose then that only $a$ would remain as a first exit. Keep one
+requested $b$. Retain a single $j:1\toarc2$ and a single right
+exit $e$. Order the base as in \lem{lem:rowclass}, with the right
+states through $e,c$ in positions $M-1,M$. The only occurrence of
+$j$ is in position $M-1$. Ascend on $a$ to that position, turn
+there through $j$ and descend on $b$. The temporary edge then takes
+us to the last position:
+\begin{equation}\label{eq:host}
+ a_1,\ldots,a_{M-1},j_{M-1},b_{M-1},\ldots,b_1,\
+ \boxed{b_M},a_M .
+\end{equation}
+Again the edge into the box is temporary. The three-vertex block
+at $M-1$ supplies a mark. Restore additional right exits by the
+block construction and additional $j$ copies last. Neither end of
+the temporary edge uses a right exit. This satisfies all requests.
+
+\begin{example}\label{ex:host}
+Consider a full line of size seven with extra labels
+\[
+ 1\toarc5,\quad 3\toarc1,\quad 4\toarc6,\quad
+ 5\toarc2,\quad 5\toarc7,\quad 7\toarc3 .
+\]
+Here $r=3$. Denote the first choices by $a,j,b$ in order of
+heads $0,2,5$, and write $c:3\toarc1$, $e:3\toarc4$.
+Write the parents at $4,5,6,7$ as a word. The following are
+orders of the rows in which $b$ and $e$, respectively, are active:
+\[
+\begin{array}{c|cccccccccc}
+ b& 5670&5770&5750&6750&3750&3770&6770&6470&6670&3670\\
+ e& 5670&5770&5750&6750&6770&6470&6670&6270&&
+\end{array}
+\]
+For instance, activity forces $7\toarc0$; the other three choices
+can then be read off by following the path from $5$ or $4$.
+In the first order the A rows are $3750,3770,3670$, and in the
+second the only F row is $6270$. The consecutive A rows
+$3750,3770$ pair off. The predecessor of the remaining A row
+and that of the F row coincide: $g=6670$ receives both requests, from $y=3670$ and $z=6270$. In $y$ the label $e$ is
+a loop and $b$ an exit; in $z$ the label $e$ is an exit and $b$
+points to $2$. In $g$ both are exits. Number the base choices
+at $2,3$ in the order
+\[
+       (1,2),\ (1,c),\ (1,e),\ (3,e),\ (3,c).
+\]
+Figure~\ref{fig:host} shows the two insertions into~\eqref{eq:host}.
+The mark $a_4j_4$ is replaced by a visit to $a_4,b_4,j_4$
+in $z$, and the temporary edge $b_1b_5$ by a visit to $b_1,b_2,b_5$
+in $y$. The paths left for $y$ and $z$ are $a_1,a_2,a_5$ and
+$a_1,a_3,a_2,a_5$, respectively. The extended host path contains
+$11+3+3=17$ states. With the two remaining paths this accounts for
+all $24$ states of these three rows.
+\end{example}
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.08cm,y=.81cm,
+  v/.style={circle,draw=inkblue,fill=white,minimum size=6.7mm,inner sep=.3pt,font=\small},
+  w/.style={v,draw=ochre,fill=ochre!6},line join=round]
+\foreach \i/\t in {1/a_1,2/a_2,3/a_3,4/a_4,5/j_4,6/b_4,7/b_3,8/b_2,9/b_1,10/b_5,11/a_5}
+  \node[v] (v\i) at (\i,0) {$\t$};
+\foreach \i/\j in {1/2,2/3,3/4,5/6,6/7,7/8,8/9,10/11}
+  \draw[semithick,inkblue] (v\i)--(v\j);
+\foreach \i/\x/\t in {1/3.66/a_4,2/4.5/b_4,3/5.34/j_4}
+  \node[w] (z\i) at (\x,1.28) {$\t$};
+\foreach \i/\x/\t in {1/8.66/b_1,2/9.5/b_2,3/10.34/b_5}
+  \node[w] (y\i) at (\x,1.28) {$\t$};
+\foreach \s/\i/\j in {z/4/5,y/9/10}{
+ \draw[semithick,ochre] (\s1)--(\s2) (\s2)--(\s3);
+ \draw[densely dashed,semithick] (v\i)--(\s1) (\s3)--(v\j);
+}
+\node[font=\small,anchor=east] at (.46,0) {$g$};
+\node[font=\small,anchor=east] at (3.18,1.28) {$z$};
+\node[font=\small,anchor=east] at (8.18,1.28) {$y$};
+\end{tikzpicture}
+\caption{A mark and a temporary edge in the same host.
+Dashed edges change an exterior parent. The left detour visits
+the reserved clique of $z$, the right one the reserved layer of $y$.}
+\label{fig:host}
+\end{figure}
+
+\subsection{The last row}
+In $y^*$ use $\HH(r)$ or \lem{lem:ER} to finish through $e_0$.
+If there are only F requests, every extra first label must aim into
+the exterior, since it projects to $2$ in an adjacent F row and
+the original choices are simple. Thus these labels are exits in
+$y^*$. Simplify them to $a$ and restore them last. This supplies all
+marks, since the starting state prescribes $a$ but the finish does not.
+
+If there is an A request, delete all the requested first exits
+before applying $\HH(r)$ or \lem{lem:ER}. The ordinary first
+exit and both designated right and closing labels are untouched.
+There cannot also be an F request. Indeed, in the change from
+$y^*$ to the A row the boundary step $e_0$ must become a loop.
+If the changed exterior position is $q$, all labels into the
+exterior with head at most $q$ now project to $r$, and those with
+larger head still give exits. Thus every exterior head from $r$
+is at most $q$, while the surviving $b$ has head $d>q$. In a
+change from $y^*$ to an F row this $b$ would have to point to $2$.
+The changed position would be at least $d$, redirecting every
+exterior label from $r$ to $2$ and leaving no right exit.
+
+\begin{proof}[Completion of the induction, assuming \prop{prop:C}]
+Use the insertions of \sect{sec:insert} in the host paths just
+constructed. Each deleted layer has its separate path; each retained
+temporary edge has been replaced by an actual excursion. Marks for
+different $e$ lie in disjoint cliques, and none is a temporary edge.
+No exceptional row is itself a host. Hence all states occur once.
+Now concatenate the main row paths in their original exterior
+order. Consecutive ends use identical prefix labels, alternately
+$\LL$ and $\EE$, and so change only the one exterior coordinate.
+The first state is global $\LL$ and the last global $\RR$.
+This proves $\HH(n)$ subject to \prop{prop:C}.
+\end{proof}
+
+\section{Two exit positions and a forward jump}\label{sec:twoends}
+
+We prove \prop{prop:C}\blabel{\ref{it:c1}} when only $1,k$ have
+exits. Assume simple choices, except that in the exceptional case
+of the proposition we allow parallel copies of $k-1\toarc k$.
+We keep these copies throughout that case.
+
+Here the two prescribed states $\LL,\EE$ differ at $k$ as well
+as at other positions. We separate the choice at $k$ from the
+other $k-1$ choices. The two roots introduced below record exactly
+which labels at $k$ would close a cycle. The aim is to change
+the original first label immediately before the final change at
+$k$; the direct jump in \sect{sec:direct} requires a different
+placement of the mark.
+
+\subsection{The two absorbing vertices}
+Make $k$ a root, called blue, and call $0$ red. Put $m=k-1$ and
+reverse the order of the remaining positions. The indexing in this
+section is
+\[
+\begin{array}{c|cccc}
+ \text{original} & k-1 & k-2 & \cdots & 1\\
+ \text{reflected} &1&2&\cdots&m .
+\end{array}
+\]
+In particular, changing the parent at $m$ changes the original
+first label. The left step at $1$ goes to blue. In the reflected line the only red exit is
+a label $\rho$ at $m$. Let $U$ be the all-right row, ending at red, and
+$z$ the all-left row, ending at blue. In $z$ use the prescribed
+copy of the blue exit. The possible parents at the old $k$ are
+\[
+ A\quad\text{(the red exit)},\qquad
+ h\quad\text{if the label to reflected }h\text{ exists and }
+ h\text{ reaches red}.
+\]
+In particular the labels to $1$ and $m$ exist, the latter
+corresponding to $c$. If a proposed head reaches blue it leads back to $k$ and would
+make a cycle. If it reaches red, the choice is valid. As usual
+the choices over any row form a clique.
+
+The label to $1$ is the original left step at $k$. Its availability
+divides the rows into $V$, where $1$ reaches red, and $W$, where
+$1$ reaches blue.
+
+\casehead{Returning to the initial row in $V$}
+On $V$ the labels $A,1$ are universal.
+By the two-colour rule and \lem{lem:partial} the base has a listing
+starting at $U$: redirect blue exits to $1$ and read the line
+from $m$ down to $1$. Every other choice is supported at $U$ and
+its support is connected to $U$ by setting $m,m-1,\ldots,1$ in
+turn to their right steps. Each change preserves every red
+trajectory's colour. Moreover every neighbour of $U$ in $V$ still
+carries every choice: a change to a blue exit would send $1$ to
+blue as well. Thus \lem{lem:returns}\blabel{\ref{it:ret}}, or
+the single clique if $U$ is alone, gives a listing on $V$
+\begin{equation}\label{eq:V}
+           (U,1)\fromto (U,d)
+             \qquad\text{for any available }d\ne1.
+\end{equation}
+Its first state is the original $\LL$.
+
+\casehead{Separating the rows of $W$}
+In $W$ redirect $\rho$ to $1$ to test membership, but always
+test availability at the old $k$ using the original heads.
+Separate the rows not using $\rho$, denoted $W^-$, from those
+using it, denoted $W^+$. In $W^-$ no red exit remains, so only
+$A$ is available. In $W^+$ we have fixed the redirected label
+$m\toarc1$. Contract it and put $g=m-1$. The resulting one-ended
+line on $[1,g]$ has closing label $g\toarc m$, now pointing to
+$1$. When $g=1$ this label is a discarded loop. Let $x$ be its
+all-left row with the
+prescribed blue exit at $1$, and let $u$ be its clockwise break
+at $1$ with that exit.
+
+On $W^+$ the labels $A,m$ are universal, and $1$ is never
+available. A further label $h$ is available precisely if its
+trajectory before contraction reaches $m$ without visiting $1$.
+All these optional vertices are connected through $u$: set $1$
+to its blue exit and then $g,g-1,\ldots,2$ to their right steps.
+Each changed suffix leads to $m$. No option occurs at $x$.
+The required original finish is $(x,m)$: in the original indexing,
+$1$ exits, $2,\ldots,k-1$ point right and $k$ takes $c$.
+
+In summary, $V$ gives a path returning to $U$, $W^-$ has only
+the choice $A$ at $k$, and $W^+$ has two universal choices $A,m$.
+Two rows, one in $W^-$ and one in $W^+$, that agree on the
+first $g$ choices can be joined above $A$ by changing just $m$.
+Figure~\ref{fig:layers} shows where we use this change.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,
+  block/.style={draw=inkblue,rounded corners=1.5pt,minimum height=7mm,
+    inner xsep=4pt,minimum width=13mm,fill=inkblue!3},
+  transfer/.style={-{Stealth[length=1.65mm]},inkblue,line width=.65pt},
+  markmove/.style={-{Stealth[length=2mm]},ochre,line width=1.1pt},
+  routestep/.style={above,inner sep=1.4pt,font=\scriptsize}]
+\node[anchor=east] at (-.88,0) {(i)};
+\node[anchor=east] at (-.88,-1.24) {(ii)};
+\foreach \i/\y in {1/0,2/-1.24}{
+  \node[block] (v\i) at (0,\y) {$V$};
+  \node[block] (w\i) at (6.2,\y) {$W^-$};
+}
+\node[block,minimum width=5.1cm] (plus) at (10.65,0)
+  {$W^+:\ (x,A)\leadsto(x,m)$};
+\node[block] (off) at (3.1,-1.24) {$W^+\setminus\{x\}$};
+\node[block] (xa) at (8.98,-1.24) {$(x,A)$};
+\node[block] (xm) at (12.3,-1.24) {$(x,m)$};
+\draw[transfer] (v1) -- node[routestep] {$m$} (w1);
+\draw[transfer] (v2) -- node[routestep] {break} (off);
+\draw[transfer] (off) -- node[routestep] {$m$} (w2);
+\draw[markmove] (w1) -- node[routestep] {$m$} (plus);
+\draw[markmove] (w2) -- node[routestep] {$m$} (xa);
+\draw[transfer] (xa) -- node[routestep] {$k$} (xm);
+\end{tikzpicture}
+\caption{The two orders of the rows. Each arrow names the position
+that changes. The heavy arrow gives the mark at reflected $m$,
+the original first position. In the direct-jump case (i) the whole
+listing of $W^+$ follows the mark; in (ii) only the change at $k$ remains.}
+\label{fig:layers}
+\end{figure}
+
+\subsection{A direct jump and no intermediate blue exit}\label{sec:direct}
+Suppose $1\toarc k$ occurs in original coordinates, but no
+$i\toarc k$ for $2\le i\le k-2$. This is precisely the case in
+which the blue exit positions in $W^-$ are $1,m$. Use $\HH(m)$
+to list $W^-$ from $z$ to its all-right row through the blue exit
+at $m$. The latter differs from $U$ only at $m$. In $W^+$ the
+only exit position after contraction is $1$. Hence
+\lem{lem:partial} gives a listing of the base from $x$ to a
+clockwise break there, possibly with a different copy of its exit.
+All options are available at this final row: the suffix follows
+right steps to $m$ before contraction. Their supports are connected
+as above, also when the first exit has several copies. Thus if
+there is only one option row it is last, and
+\lem{lem:returns}\blabel{\ref{it:ret}} always gives a listing
+from $(x,A)$ to $(x,m)$. For $g=1$ there are no options: the
+base is the exit clique and the same two-rail return applies.
+
+Concatenate~\eqref{eq:V} with $d=A$, the reverse of the $W^-$
+listing, and this $W^+$ listing. The first join changes $\rho$ to the blue exit at $m$ above $A$;
+the second changes the left step at $m$ to $\rho$, again above $A$.
+Both joins therefore change just the reflected coordinate $m$. In particular the join from $z$ to $(x,A)$
+changes the original first label, while the other positions point
+right through the original exit at $k$. At this join and at the
+finish the blue exit at reflected $1$ is the prescribed copy.
+The mark need not be next to the last edge: the entire $W^+$
+listing follows it. Keeping the copies of the blue exit avoids
+any constraint on the parity of that listing.
+
+\subsection{A path through the rows without the red exit}
+We now arrange to visit $W^-$ just before the last two states
+$(x,A),(x,m)$. For this we need a path through $W^-$ whose ends
+can be joined, by changing the choice at $m$ to $\rho$, to the
+rows $x$ and $y\ne x$ of $W^+$. Call this change a projection
+when it is legal: it is legal exactly when $1$ avoids $m$, so
+that $1$ still reaches blue. All labels are now simple
+in the original line. We have $g\ge2$, since for $k=3$ the only
+forward jump was treated above.
+
+If $m$ has a blue exit, some $1<q<m$ has one as well. Use
+\lem{lem:inward} from $z$ to $\DD_q$ in $W^-$. The path of $1$
+avoids $m$ at both ends, and the row $y$ obtained from $\DD_q$
+is neither $x$ nor $u$: its first step points right.
+
+Suppose $m$ has no blue exit and let $q<m$ be the last position
+with one. Use \lem{lem:partial} without a cycle requirement from
+$z$ to a row $T$. For $q=1$ the exit at $1$ is forced. For $q>1$
+the proof of the lemma orders the exterior after $q$ and alternates
+the prefix listings. Thus the prefix at $T$ is all left or all
+right through the blue exit at $q$. In both cases $1$ avoids $m$,
+and for $q>1$ the projection of $T$ is not $u$: either $2$ points
+left or $1$ points right. If this projection differs from $x$,
+use it as $y$.
+
+\casehead{Both ends project to $x$}
+Now suppose the projection of $T$ is $x$. Then $z,T$ differ
+only at $m$. We can join them to make a
+cycle and open it at a different edge. First we verify that there
+is a third row. Indeed
+an original forward jump from a position other than the first
+changes a reflected coordinate other than $m$ in $z$ to a smaller
+index or to blue. A jump from the original first position instead
+allows $m$ to point to an index at most $m-2$, after which $m-1$
+can point to $m$. Close the path by $Tz$ and cut it at its first
+edge changing a coordinate other than $m$. The first end still
+projects to $x$. At the other end $1$ still uses its blue exit:
+at the first end all other positions led to $1$, including $m$
+since it has no blue exit. Changing $1$ to any of them would
+create a cycle. Both ends
+therefore permit the switch to $\rho$, and the new projection
+$y$ is a neighbour of $x$. For $g\ge3$ it is not $u$, since $x,u$
+differ in $g-1$ positions.
+
+\subsection{The rows with the red exit}
+It remains to join the return at $U$ to $(y,A)$ while covering
+$W^+$ except for the two states over $x$. Construct this part
+backwards.
+
+Use \lem{lem:partial} on the contracted base of $W^+$ to obtain
+a path from $x$ to a clockwise break $u_i$. Delete $x$ and reverse
+the remainder. In the uncontracted coordinates any clockwise break
+differs from $U$ only by the blue exit at its break position.
+Every label above such a row also occurs at $U$, and none is $1$.
+
+If options occur in zero or at least two rows, apply
+\lem{lem:returns}\blabel{\ref{it:entry}} to the remaining path
+starting at $(y,A)$. It ends over $u_i$. If just one row has
+options it is $u$, and
+\lem{lem:returns}\blabel{\ref{it:single}} ends at an option
+there provided $y\ne u$ or $u$ is an end row. Here $u$ itself
+is a clockwise break, so this end also transfers to $U$.
+In fact $y=u$ requires $q=1$ or $g=2$, by the construction above.
+For $q=1$
+the only possible break is $u$. For $g=2$ the first position
+has its blue exit and the step to $2$; the second has two
+labels to $1$ and possibly one blue exit. After $x$ is removed
+this gives either $u$ alone or a three-vertex path with $u$ an
+end. This covers the last possibility.
+
+\casehead{The final two changes}
+Take $d$ in~\eqref{eq:V} to be the ending label just found. From
+$(U,d)$ change the break position to enter the reverse of the
+listing just constructed. At $(y,A)$ traverse the path through
+$W^-$, using the two transfers at $m$ to finish at $(x,A)$.
+Append $(x,m)$. These are all the states, since over $x$ only the
+two universal labels occur. The last two changes are at the
+original $1$ and $k$ and the first of these gives the required
+mark. This proves the two-position case of \prop{prop:C}.
+
+\section{Internal exits on a full line}\label{sec:internal}
+
+We next prove \prop{prop:C}\blabel{\ref{it:c2}}. We may again
+assume simple choices. Choose an internal exit $e$ at $t$, and
+make $[1,t]$ roots. The exterior line has two right exits, the
+original $a:k\toarc0$ and the closing arc $b:k\toarc1$.
+In every row the prefix has its ordinary ends $\LL,\RR_e$.
+List the exterior from left to right through $b$. In its final row
+the label $f:t\toarc t+1$ closes the prefix at $1$. We would like
+to enter this row at $\RR_e$ and use \lem{lem:ER}. This is immediate if
+the number of exterior rows is even. For an odd number it suffices
+to find two consecutive earlier rows which together take one
+ordinary end to the other instead of returning to the same end.
+
+For example, suppose the two rows have a third common state $D$,
+with listings from $\LL$ to $D$ in one and from $D$ to $\RR_e$
+in the other. Joining at $D$ changes the effect of the pair from
+$\LL\fromto\LL$ to $\LL\fromto\RR_e$ on the prefix. An inward
+state at a new common exit will serve as $D$. The following lemma
+lets us put the two rows next to each other.
+
+\subsection{A prescribed pair of exterior rows}
+\begin{lemma}[Two consecutive rows using the true exit]\label{lem:markedpair}
+Suppose $k-t\ge2$. Make $k$ a further root and let $l,u$ be
+the left and right states of the line on $[t+1,k-1]$. For any
+neighbour $q$ of $u$ the exterior has a listing from left to
+right through $b$ containing the successive rows $(q,a),(u,a)$.
+\end{lemma}
+\begin{proof}
+Order the smaller line from $l$ to $u$ by induction. At $k$ the
+choices $a,b$ are universal, and the required initial state is
+$(l,d)$ for $d:k\toarc k-1$. Remove the row $u$ for now and
+set aside the single vertex $(l,d)$.
+
+We want to reach the set-aside vertex from $(q,a)$ using every
+remaining row. For \lem{lem:returns} we must first check that the
+remaining options, if any, are connected. Indeed, an option
+present over $u$ must itself be a label to a root other than $k$.
+It is then present throughout the remaining rows and connects
+all other options there. Otherwise each original option avoids
+$u$ and its support connects to $l$ by setting left steps in increasing order.
+For $d$ this operation now stops at a neighbour of $l$. Such a
+neighbour replaces one step by a label to an earlier vertex or
+a root other than $k$; changing it to a later vertex of the line
+would have made a cycle. Two such neighbours are adjacent if
+their changes are at the same position, and otherwise are joined
+by making both changes. All trajectories in these neighbours
+avoid $k$, so they also carry every other option. This proves the
+connectedness assertion after the two omissions.
+
+By \lem{lem:returns}\blabel{\ref{it:entry}}, from $(q,a)$ we can
+finish over $l$ unless just one row $h\ne l$ has options. In this
+case $d$ was the only option and its original support was $l,h$.
+Thus $h$ is a neighbour of $l$. If the changed position $i$ were
+not first, its new label would bypass $i-1$ by simplicity of the
+original choices. Changing $i-1$ to point to $i$ would give a third
+row supporting $d$. Hence $h$ uses an alternative root label at
+the first position. Put $h$ second in the smaller listing by
+merging these two left exits and expanding them back. For at least
+two positions, $q$ is neither $l$ nor $h$, since these differ
+from $u$ everywhere. Use a perimeter from $q$ to the upper end
+and back, then snake down to $l$. For a single position the
+rows are just $l,h,u$, since only one label points to $k$. If
+$q=l$, turn at $h$ with the option inserted; if $q=h$, traverse
+its clique and then the one at $l$.
+
+In all cases the last vertex over $l$ can be followed by $(l,d)$,
+since choices over $l$ form a clique. Append $(l,d)$ and reverse.
+The path now starts at the required left state and ends at $(q,a)$.
+Continue to $(u,a)$ and visit all remaining vertices over $u$,
+ending at $(u,b)$.
+\end{proof}
+
+Whenever the two rows in \lem{lem:markedpair} have a common new
+prefix exit at $i$, use the corresponding inward state as their
+join. Each ordinary end has a listing to this inward state:
+use \lem{lem:inward} for $1<i<t$, or the induction hypothesis
+and \lem{lem:duplicate} at the endpoints. This gives the desired
+change of orientation. The following choices of $q$ suffice.
+\begin{enumerate}
+\item With two internal exits take $t$ the earlier and change $u$
+at the later one to its exit. The label $f$ is an exit in both rows.
+\item For a jump $i\toarc d$ with $i\le t$ and $d\ge t+2$, use
+this jump as the common exit. If $d=k$ take any $q$; otherwise
+change $t+1$ in $u$ to its left step.
+\item For a forward jump within $[t+1,k]$, change $u$ at its tail
+to this jump. Both rows again make $f$ an exit.
+\end{enumerate}
+Each case has $k-t\ge2$. If a jump lies wholly in $[1,t]$ and
+$t$ is the sole internal exit, the last row alone suffices:
+it retains that jump and has no internal exit, since the exterior
+there leads to $1$. Use \sect{sec:twoends} from $\LL$ or
+\lem{lem:ER} from $\RR_e$. In the remaining cases the only
+possible forward jumps have head $t+1$ and tail less than $t$.
+
+\subsection{No forward jumps}
+First suppose there are none. Instead of altering a pair of rows,
+we use the internal exit to separate two independent intervals.
+Delete $e$ temporarily and set aside
+$\EE$. Without $e$ the only state not using the left exit at $1$
+is $\RR$, since the first departure from right steps cannot go
+backwards. With $1$ fixed at its exit, list $[2,k]$ from left to
+right using $a$ and with $b$ deleted. Restore $b$ as a copy of
+$a$ except at the last state, as in \sect{sec:paths}. Change $1$
+to its right step, arriving at $\RR$, and then change $t$ to $e$.
+
+The layer with $e$ fixed is a product $X\square Y$ of full lines
+on $[1,t-1]$ and $[t+1,k]$: no forward jump crosses $t$, and an
+arc from the suffix into the prefix always leads to a root.
+Write $a',b'$ for the right states of $Y$ through $a,b$.
+By \lem{lem:duplicate} there is a cycle through $Y$ containing
+$a'b'$; there are at least three states, even for a single
+position. There is also a listing from its left state ending
+$a',b'$ by expanding the right exit.
+
+Order $X$ from right to left. Its second state must change the
+first position to the left exit, since every other change at
+the right state would create a cycle. We entered over the first
+state at $a'$. Go to the left state of $Y$ by induction, cross
+to the second state of $X$, and take the listing ending $a',b'$.
+Insert the subsequent $Y$ layers successively by square splices
+of the cycle, first at $a'b'$ and then alternating this edge with
+any other cycle edge. Each next edge remains in the most recently
+inserted layer. We still end over the second state at $b'$.
+Changing $t$ to its right step gives exactly the reserved $\EE$.
+
+\subsection{Cycles ordered by the first departure}
+We shall need a cyclic order in which all states leading from
+the first vertex to a blue exit occur consecutively. With no
+forward jumps, the first deviation from the right steps determines
+the colour. This observation will be used again in \sect{sec:cross}.
+
+Colour the exits of a shorter full line red or blue. Suppose there
+are no forward jumps and no parallel copies of right steps between
+nonroots. Let the ordinary left exit be red and the ordinary
+right exit blue, with at least one additional blue exit.
+Distinguish the ordinary right exit even from other blue labels
+at the last position.
+
+\begin{lemma}[A cycle in two colour intervals]\label{lem:colourcycle}
+There is a Hamilton cycle starting at the right state $u$, followed
+by the blocks of additional blue exits in decreasing order of
+position, then the blocks of red exits in increasing order of
+position. A block consists of all states whose first departure
+from the ordinary right steps is the indicated exit. Additional
+exits of the same colour at the same position are treated as
+one block. The final row of the last blue block has
+all trajectories ending at blue.
+\end{lemma}
+\begin{proof}
+A first departure to an earlier nonroot would create a cycle.
+Merge duplicate exits of each colour at a given position for now,
+keeping the ordinary right step separate. In the block at $j$
+the earlier steps point right and $j$ takes the indicated exit,
+so the suffix is a shorter full line. Denote its right and left
+states by $A_j,B_j$ within the block; allow an empty suffix.
+
+From $u$ enter the first blue block at $A_j$ and traverse to $B_j$.
+To enter the next blue block at $i<j$, change $i$ to its exit.
+The new suffix is at the inward state through $j$. List from
+there to $B_i$. Continue to the red exit at the first position.
+If the last blue exit was there too, the suffix is already all
+left; otherwise it is inward through that blue exit. In this
+first red block finish with the suffix inward through the next
+red exit, or all right if there is none. Changing the earlier
+red exit back to its right step now enters the next red block
+at its left suffix. Continue in this way and return from the
+last right suffix to $u$. In each transfer only the exit label
+at the departing or arriving position is changed.
+All required nonempty suffix listings are given by
+\lem{lem:inwardpair}. In particular, when positions agree the
+two labels in question are distinct: they have opposite colours,
+or one is a step to the preceding fixed position, or one is the
+distinguished right exit. The case of a single position is just
+a clique. The final blue block ends with its suffix pointing
+left towards its blue exit. Restore copies by runs around the
+cycle. This does not change the colour of a first departure,
+nor the colours of trajectories at the end of the blue interval.
+\end{proof}
+
+\subsection{Forward jumps ending at the boundary vertex}
+It remains to suppose that at least one jump occurs and all such
+jumps end at $t+1$. End the exterior listing in two consecutive
+right rows $A,B$ using $a,b$, respectively, by expanding the
+terminal exit. For an odd row count the ordinary alternation up to
+this pair arrives at $\RR_e$ in $A$. In $A$ every jump to $t+1$
+is an exit, while in $B$ it points to $1$. In particular $f$ is
+an exit in $A$ and closes the prefix in $B$.
+
+In $B$ the only state without the left exit at $1$ is $\RR_e$.
+Cross to this state, then change $1$ to the exit. Call the new
+state $C$, and let $E$ replace $e$ there by $f$. The remaining
+task in $B$ is a path $C\fromto E$ in the layer $M$ with $1$
+fixed at the exit, starting at the just reached $C$. On $[2,t]$
+this is a full line with two right exits $e,f$, identical in
+$A,B$ as a graph on labels. By \lem{lem:duplicate} there is such
+a path. We shall insert the unused part $A'=A-\{\RR_e\}$ by a
+square splice into this path. Thus we need a cycle on $A'$ and a
+$C\fromto E$ path in $M$ with a pair of matching edges. The first
+choice determines how to find them.
+
+\casehead{There is a jump from $1$}
+Over $M$ in $A'$ the two universal first labels are the left
+exit and this jump. The option $1\toarc2$ was removed at $C$
+and occurs at $E$. Its remaining support is connected to $E$:
+first set $t$ to $f$, then take the right steps from $t-1$ down
+to $2$. Each changed suffix leads to the exit, and $C$ is avoided.
+Order $M$ from $C$ to $E$. By the perimeter or return construction
+in \lem{lem:returns}\blabel{\ref{it:ret}} there is a path between
+the two universal vertices at $C$: if the support has size one,
+its unique row is $E$. The path starts along the first edge
+of the $M$ order on the left-exit rail, since $C$ has no option.
+Close it by the edge over $C$. Its first edge matches the one in
+$B$, giving the splice. This includes $t=2$.
+
+\casehead{There is no jump from $1$}
+Make $t$ a root in $A$. The line $G$ on $[1,t-1]$ has ordinary
+right exit to $t$ and an extra exit at every tail of a jump to
+$t+1$. Colour these extra exits blue and the left exit red.
+Use \lem{lem:colourcycle}. The neighbours of the right state $u$
+on this cycle are $v$, which changes $1$ to the left exit, and
+$w$, which changes the last extra tail to its blue exit. Deleting
+$u$ leaves an order from $v$ to $w$.
+
+Over that order the universal choices at $t$ are $e,f$. The other
+choices are backward labels whose heads avoid $t$. Their supports
+connect to the left state $l$ by setting left steps in increasing
+order. The omitted row $u$ had no option. The step $d:t\toarc t-1$
+is possible both at $l$ and after changing an extra tail at $l$
+to its blue exit. Apply \lem{lem:parity} from $(v,f)$ to $(w,f)$
+with a marked edge at $l$ between $d$ and one of the two universal
+choices, say $\alpha$. Complete the cycle of $A'$ through $(u,f)$,
+the only unused vertex, since $(u,e)$ was the entrance.
+
+For the corresponding $M$ path in $B$, delete $\alpha$ and take
+the left-to-right listing through the other right exit. The
+$\alpha$ layer alone is a full line on $[2,t-1]$, listed from
+right to left. Join these paths at the right by $CE$ and at the
+left by the marked edge $d,\alpha$ over $l$. Removing $CE$ gives
+the required path containing the mark. Splicing at it completes
+the two rows. This proves \prop{prop:C}\blabel{\ref{it:c2}},
+and with \sect{sec:twoends} also~\blabel{\ref{it:c1}}.
+
+\begin{remark}
+For a simple full line with a closing label and $k\ge3$, the
+condition just proved is necessary as well. Without a forward
+jump or an internal exit the right state has only one neighbour,
+obtained by changing $1$.
+It must be an end of any listing, and is neither $\LL$ nor $\EE$.
+\end{remark}
+
+\section{A line without a right exit}\label{sec:oneend}
+
+We turn to \prop{prop:C}\blabel{\ref{it:c3}}. Let $t$ be the last
+exit position, so $1<t<k$, and denote an exit there by $e$.
+Make $[1,t]$ roots and list the exterior rows $y_1,\ldots,y_N$
+from left to right through $k\toarc1$. Every projected prefix
+is full via $e$. In $y_N$ the label $f:t\toarc t+1$ closes the
+prefix at $1$. Write $R$ for the prefix right state through $e$.
+
+Throughout the proof of this case we retain \emph{all} exterior labels.
+When simplifying, we suppress only parallel copies with tails
+in $[1,t]$ and equal heads in the original line, retaining all
+designated labels and any extra copies specified in the case at
+hand. This does not alter $N$. We restore the suppressed copies
+by runs after obtaining the full listing, as explained after
+\prop{prop:C}. In particular, when $t=2$ the left step at $t$
+and $f$ are distinct labels even if both project to $1$.
+
+The parity calculation is the same as in \sect{sec:internal}.
+Each completed row interchanges the two prefix ends. If the last
+row admits either start we are done; otherwise we must control
+which end arrives there.
+
+If there is another internal exit before $t$, or a forward jump
+wholly inside $[1,t]$, the last prefix satisfies one of the two
+parts of \prop{prop:C} already proved. Thus we may alternate prefix
+listings between $\LL$ and $R$ up to the last row, then go from
+$\LL$ to the break at $1$ by those parts, or from $R$ by
+\lem{lem:ER}. Even without either condition the latter finish works
+when $N$ is even. Henceforth
+\begin{equation}\label{eq:residual}
+ \begin{gathered}
+  1,t\text{ are the only exit positions},\qquad N\ge3\text{ is odd},\\
+  \text{no forward jump lies wholly in }[1,t].
+ \end{gathered}
+\end{equation}
+Indeed there are at least two exterior rows, the left and right
+states, so an odd row count is at least three. We will either
+change the traversal of the last pair, exploit a repeated first
+choice, or change the traversal of the first pair.
+
+\subsection{The final two rows}
+Suppose there is no jump from $i<t$ into the exterior. In particular
+this applies when there are no forward jumps at all. Simplify
+the original prefix choices. In both $A=y_{N-1}$ and $B=y_N$
+the only prefix state
+not using the first exit is $R$, by first departure from the
+right steps. Write $C$ for $R$ with $1$ changed to its exit.
+Ordinary alternation until the last pair reaches $R_A$. Use
+\[
+                R_A,\ R_B,\ C_B,\ C_A .
+\]
+With $1$ fixed at the exit, traverse $[2,t]$ in $A$ from $C_A$
+to $\LL_A$ by induction. Cross to $\LL_B$. In this last row
+with $1$ still fixed, $e,f$ are two right exits of $[2,t]$.
+Delete $e$, list to the right state through $f$, and restore the
+$e$ copies of $f$ except at the last state. This omits exactly
+$C_B$ and ends at the required $\EE$. The construction includes
+$t=2$, with a clique on the last coordinate.
+
+\subsection{Two labels with a common head at the first position}
+We may now suppose some $i<t$ has a jump into the exterior.
+By hypothesis there are at least three first labels. If one
+points beyond $t$ we defer that case to \sect{sec:firsttwo}. Otherwise
+the only first heads are $0,2$, one of them repeated.
+
+\casehead{Two exits at $1$}
+Keep two of these and one step to $2$. With $1$ made a root,
+$[2,k]$ is full via its two ends into $1$. Its left-to-right
+listing supports both first exits. The option $1\toarc2$ is
+possible exactly when $2$ reaches the exit at $t$. Its support
+is connected: set $t$ to $e$, correct $t-1,\ldots,2$ to point
+right, then correct $t+1,\ldots,k$ to point left. At every change
+the corrected vertex leads to $t$, so the option is preserved.
+At least two rows support it: with $2,\ldots,t$ as above, take
+the suffix all left or all right through $k\toarc1$. Apply
+\lem{lem:parity} with the prescribed exit at both ends.
+
+\casehead{Two steps from $1$ to $2$}
+Keep the exit and two steps $a,b$ to $2$. In any projected prefix,
+write $C$ for the state taking the first exit and otherwise pointing
+right through $e$, and $R_a,R_b$ for its two alternatives at $1$.
+We claim a listing $\LL\fromto R_a$ containing $R_bR_a$.
+We shall use the marked edge to take three states out of the
+last row, visiting them from the preceding one.
+
+Partition the states according as the trajectory from $2$ avoids
+or uses $e$. If it avoids $e$, the first exit is forced. Redirect
+$e$ to $2$ on the line $[2,t]$ rooted at $1$. This gives exactly
+the avoiding class, with $e$ as closing label. By \lem{lem:partial}
+list it from $\LL$ to a clockwise break. Changing its one missing
+clockwise choice gives $C$ after restoring the head of $e$:
+the changed choice is either $e$ itself or a right step.
+
+In the second class $t$ takes $e$. Redirect labels to $1$ instead
+to $2$ on $[2,t-1]$, which selects precisely the rows in which
+$2$ reaches $t$. This is a one-ended line in reverse, so it admits
+a listing from its right state by \lem{lem:partial}. All three
+first choices are possible over each row. Over the initial row
+use $C,R_b,R_a$, and insert the next triangle on $CR_b$ by matching
+transfers. Insert each further triangle on an edge of the preceding
+triangle path. This proves the claim without changing $R_bR_a$.
+For $t=2$ the avoiding class is the clique of second labels to
+$1$, entered at the left step, and the second class is just the
+triangle $C,R_b,R_a$.
+
+Use the claimed paths alternately through $y_1,\ldots,y_{N-1}$.
+They end at $\LL$ in $y_{N-1}$. In $y_N$ all exterior heads
+lead to $1$. Hence $2$ can reach $e$ only along the ordinary right
+steps, by~\eqref{eq:residual}. The second class in this last row
+is just the triangle. Insert it at $R_bR_a$ in $y_{N-1}$.
+Cross from $\LL$ to $\LL$ as before. What remains in $y_N$ is
+the first-exit layer with $C$ omitted. Delete $e$ and restore it
+except at the final state through $f$, just as in the preceding
+subsection. This finishes the listing.
+
+\subsection{The first two rows}\label{sec:firsttwo}
+We may now assume~\eqref{eq:residual} and a jump from $1$ into the
+exterior. Simplify the original prefix choices as above. Write
+$X=y_1$ and $Y=y_2$ for the first two exterior rows. Instead
+of returning to the left state after these two rows, we want to
+finish at the right state. In other words, it suffices to list
+their union with ends
+\begin{equation}\label{eq:firstpair}
+                         \LL_X\fromto R_Y .
+\end{equation}
+Indeed $N-3$ is even. After the pair, the rows from the third
+through the penultimate one return us to $R$; the final row
+can then be traversed by \lem{lem:ER}. This also covers $N=3$,
+when the pair is followed immediately by the final row.
+
+In $X$ every prefix label into the exterior points to $t$.
+The first exterior change cannot point to a later position,
+since all other exterior steps point left. Thus in $Y$ some
+projected labels may instead point to a single $h<t$;
+all others are unchanged. In particular no new
+exit appears. If the two projections are identical, the prefix
+has a triangle over the right steps through $e$ from the three
+first choices. Apply \lem{lem:parity} to its doubled listing
+from $\LL$ to $R$. If $t\ge3$ and an original label $t\toarc1$
+exists, use \sect{sec:twoends} in $X$ with the jump $1\toarc t$
+and this closing label, then \lem{lem:ER} in $Y$ from the same
+break. In what follows we consequently assume that some head
+changes and, for $t\ge3$, that the original label $t\toarc1$
+is absent.
+
+\section{Two cycles with a strip of triangles}\label{sec:corridor}
+
+In the first pair of rows the projected heads of several labels
+can change at once. We shall need to leave the first row at a
+specified state, or to return to it after one state has already
+been used. The graph that occurs has two choices everywhere and
+a third on an interval of a cycle. We give the path construction
+here, independently of the parent assignments. The letters
+$X,A,P$ denote the three choices.
+
+\begin{lemma}[Prescribed ends with one possible deletion]\label{lem:corridor}
+Let $M$ contain a Hamilton cycle $0,1,\ldots,N-1,0$, and let
+$2\le s<N$. Put the letters $X,A$ at every position and $P$ at
+$0,\ldots,s-1$. Make each position a clique and match equal letters
+along edges of $M$. Denote the resulting graph by $K$. If $s=2$
+and $N$ is even, suppose also that $M$ is nonbipartite.
+\begin{enumerate}
+\item\label{it:any} There is a listing from $X_u$ to any other
+vertex of $K$.
+\item\label{it:puncture} In $K$, or in $K-X_u$ with
+$u\notin\{0,s-1\}$, there is a listing from $P_0$ to each of
+\[
+              X_0,\quad A_0,\quad
+              P_j\quad(1\le j<s,\ j\ne u).
+\]
+In the unpunctured case the exclusion $j\ne u$ is unnecessary.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Call $0,\ldots,s-1$ the triangle strip and the remaining positions
+the ordinary strip. We call edges within a position horizontal
+and edges between positions transfers. First observe that an interval of full triangles
+admits a listing between any two distinct vertices. For distinct
+positions traverse the interval between them by clique paths with
+prescribed ends, as in \sect{sec:paths}. Extend beyond it by
+inserting the next triangle on a horizontal edge of its predecessor,
+using the two matching transfers. For two ends at one position
+start with the three-letter path there and use its two edges to
+extend in the two directions.
+
+\casehead{Arbitrary other end}
+Suppose both ends are on triangles. We can keep a horizontal $AX$
+edge at one extreme triangle. If one extreme is unused initially,
+extend to it by inserting always on an edge other than $AX$:
+the new path on the three letters then retains $AX$. If the ends
+coincide in position and both extensions are needed, use the
+non-$AX$ edge for one of them. For ends at opposite extremes
+start at the prescribed $X$ with $X,A,P$. The remaining full
+triangles can reach the other prescribed end unless there is just
+one remaining triangle and its end is $P$. In that case take
+$X,P,A$ and $A,X,P$. Replace the retained $AX$ edge by the
+perimeter through the ordinary strip.
+
+From a vertex of an ordinary interval we may instead leave at
+either chosen extreme after covering the interval: follow its
+rail to the opposite extreme, cross and return, then snake through
+the remaining positions. For one end on a triangle, use this to
+enter the triangle strip at the extreme not carrying that end.
+For two different ordinary positions cut the ordinary strip between
+them, and cover the two parts outwards to the two triangle extremes.
+In each case join by the triangle construction. For ends at one
+ordinary position traverse the ring by consecutive clique paths,
+matching at each transfer. The ordinary positions prescribe
+alternating letters, and the $s\ge2$ triangles bridge the resulting
+pair of labels. Open this cycle on the horizontal edge at the
+given position. This proves~\blabel{\ref{it:any}}.
+
+\casehead{Ends $P_0,P_j$}
+Call the deletion of $X_u$, if made, a puncture. A traversal of
+the ordinary strip by consecutive clique paths matches to letters
+$\alpha$ at $0$ and $\beta$ at $s-1$. If an ordinary position is
+punctured, use $A$ alone there and choose the other passes to
+match. Without an ordinary puncture either $\alpha$ may be chosen.
+For full triangles, join $P_0$ to $\alpha_0$ in the strip
+$0,\ldots,j-1$ and $P_j$ to $\beta_{s-1}$ in $j,\ldots,s-1$.
+
+If $0<u<j$, choose $\alpha=X$. Start with $P_0,A_0,X_0$ and
+insert triangles towards $j-1$, preserving the $AP$ edge on
+the advancing triangle by inserting on its other edge. At the
+puncture use this $AP$ edge to insert the two surviving letters.
+Subsequent triangles may be inserted on any available horizontal
+edge. If $j<u<s-1$, enter the puncture from the $j$ side on $A$
+and leave on $P$. The two nonempty full intervals on either side
+connect $P_j$ to the outgoing $A$ and the incoming $P$ to
+$\beta_{s-1}$, even for an interval of one triangle.
+
+\casehead{Ends $P_0,Z_0$ for $Z\in\{A,X\}$}
+Write $Z'$ for the other ordinary letter. We construct a cycle
+containing $P_0Z_0$ and open it at that edge. In a three-letter
+path through position $0$ this edge is present exactly when
+one transfer uses $Z'$. If $s\ge3$ and all triangles are full,
+choose the outgoing letter at $0$ different from $\alpha$ and
+so that one of the two is $Z'$. The remaining $s-1$ triangles
+bridge to $\beta$.
+
+For a punctured triangle require entrance on $A$ and departure
+on $P$ in increasing order. If $u=1$ take $\alpha=X$ and use
+$X,P,A$ at $0$, keeping both possible marks. If $u>1$ take
+$\alpha=Z'$ and leave $0$ on $P$, using the intervening full
+triangles to reach $A$. After $u$ a nonempty interval of triangles
+bridges $P$ to $\beta$.
+
+For $s=2$ and no puncture take $\alpha=Z'$ and transfer between
+the triangles on $P$. With a puncture and $N$ odd, the $N-3$
+ordinary two-letter passes give $\alpha=\beta$. Use $P$ between
+the triangles if this common letter is $Z'$, and use $Z'$ otherwise.
+
+\casehead{Two triangles, an ordinary puncture and even $N$}
+The preceding construction with two triangles can fail when the
+two letters forced by the ordinary strip differ. A chord lets us
+close a cycle before inserting the third letters.
+Choose a chord $ij$ of $M$ with endpoints of the same parity.
+Without such a chord the parity of the indices would bipartition
+$M$. Each $i$--$j$ arc of the cycle has positive even length.
+Let $U$ be the arc containing $u$, choosing the one without the
+edge $01$ if $u$ is a chord endpoint. Denote the other arc by $T$.
+
+Temporarily omit $P_0,P_1$. Snake along $U$, visiting $A$ alone
+at $u$ and both letters elsewhere. Choose the orientation to match
+$A$ at the puncture. The number of two-letter passes is even,
+so the starting and finishing letters agree. Close this path by
+the corresponding chord. At a full chord endpoint $d$, replace
+its horizontal edge by the perimeter through the positions strictly
+inside $T$. This uses every cut of $T$ except the one incident
+with its other endpoint, where a cut means the pair of matching
+edges between consecutive positions.
+
+If $01$ belongs to $U$, then $u$ is not a chord endpoint. Choose
+$d$ outside $\{0,1\}$, possible since the chord endpoints have
+the same parity. Both special horizontal edges remain. Insert
+$P_0,P_1$ in their respective horizontal edges. If $01$ belongs
+to $T$, choose the endpoint \emph{other} than $d$ outside
+$\{0,1\}$, choosing it to be $u$ if $u$ is a chord endpoint.
+Now $d$ is full and the perimeter uses both matching edges across
+$01$. Replace $Z_0Z_1$ by $Z_0,P_0,P_1,Z_1$.
+Figure~\ref{fig:chord} illustrates this second case. Here $U$
+runs from $2$ to $6$ through the puncture at $5$ and $d=2$.
+The positions strictly inside $T$ are $1,0,7$ in that order. Both constructions
+keep $P_0Z_0$, as required.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.1cm,y=.75cm,font=\small,
+  dot/.style={circle,inner sep=1.7pt,fill=inkblue},
+  pass/.style={draw=inkblue,thick,line join=round},
+  ins/.style={draw=ochre,thick,line join=round}]
+\begin{scope}
+ \draw[pass] (0,0)--(1,0)--(1,1)--(2,1)--(2,0)--(4,0)--(4,1)
+   to[out=155,in=25] (0,1);
+ \draw[ins,densely dashed] (0,1)--(0,0);
+ \foreach \i/\j in {0/2,1/3,2/4,3/5,4/6}{
+   \node[dot] at (\i,0) {};
+   \ifnum\i=3 \draw[gray] (\i,1) circle[radius=2.0pt];
+     \else\node[dot] at (\i,1) {};\fi
+   \node at (\i,-.5) {$\j$};}
+ \node at (-.54,0) {$A$};\node at (-.54,1) {$X$};
+ \node at (2,2.15) {$U$};
+\end{scope}
+\draw[-{Stealth[length=1.7mm]}] (4.75,.55)--(5.8,.55);
+\begin{scope}[shift={(7,0)}]
+ \draw[pass] (0,1)--(1,1) (2,1)--(3,1)--(3,0)--(0,0);
+ \draw[ins] (1,1)--(1,2)--(2,2)--(2,1);
+ \foreach \i/\j in {0/2,1/1,2/0,3/7}{
+   \node[dot] at (\i,0) {};
+   \node[dot] at (\i,1) {};
+   \node at (\i,-.5) {$\j$};}
+ \foreach \i in {1,2}\node[dot,fill=ochre] at (\i,2) {};
+ \node at (-.54,0) {$A$};\node at (-.54,1) {$X$};
+ \node at (-.54,2) {$P$};
+\end{scope}
+\end{tikzpicture}
+\caption{The chord $26$ when $N=8$ and $X_5$ is missing.
+Replace the dashed edge at position $2$ by the path on the right.
+The new cycle contains $P_0X_0$.}
+\label{fig:chord}
+\end{figure}
+
+\section{Simultaneous changes of projected heads}\label{sec:cross}
+
+We finish the proof of~\eqref{eq:firstpair}. Recall that $X,Y$
+are neighbouring exterior rows, and the changed projected heads
+are $t$ in $X$ and $h<t$ in $Y$. We call a label with tail in
+$[1,t]$ and original head greater than $t$ a \emph{crossing}.
+The step $t\toarc t+1$ is included. A trajectory started at a
+root is understood to reach that root immediately.
+
+There are three cases. An interior crossing gives the strip of
+triangles in \sect{sec:corridor}; we shall use its freedom at
+one end to join a path in $Y$. With crossings only at the two
+ends, the interior assignments are identical in $X,Y$. If some
+first crossing changes head, we list the choices over each such
+assignment. If only crossings from $t$ change head, we insert
+the newly available states into two copies of a common listing.
+
+\subsection{A crossing at an interior position}
+Suppose first that such a label exists. In particular $t\ge3$.
+For $I=X,Y$ write $D_I$ for the states over $I$ with $t$ using
+its true exit $e$, and $U_I$ for the rest. The two genuine exits
+are at $1,t$, so in $U_I$ the first exit is forced. With it
+fixed and $e$ deleted, the line on $[2,t]$ has a listing from
+left by \lem{lem:partial}. Our order will start with $U_X$.
+The problem is to fit $D_X$ around a listing of $Y$ ending at $R_Y$.
+Traverse $U_X$ in this way, and write $u$ for its final restriction
+to $[2,t-1]$. We may now change $t$ to $e$.
+
+\casehead{A cycle on the interior positions}
+Make $1,t$ roots in $X$ and let $G$ be the assignment graph
+on $[2,t-1]$. Its left and right states are $l,r$.
+Colour the exits to $1$ red and those to $t$ blue. All crossings
+in this interior are extra blue exits, including any parallel
+to the ordinary last step. There are no forward jumps in the
+interior. Apply \lem{lem:colourcycle}, beginning at $r$.
+The rows where $2$ reaches $t$ form an initial interval
+$0,\ldots,s-1$ in the resulting cyclic order, with $r$ at $0$.
+Indeed $r$ and precisely the blue blocks have this property.
+There is an extra blue exit and an ordinary red exit, so
+$2\le s<|G|$. At both $0$ and $s-1$ \emph{all} trajectories end
+at $t$. Thus $u$ is neither of these positions: the backward
+head used by $t$ at the end of $U_X$ had to reach $1$, and
+$t\toarc1$ itself is absent. Also $G$ contains a triangle:
+at an extra blue exit vary its label and the two ordinary steps
+with the other positions pointing outwards.
+
+Keep just one crossing $J$ from $1$ for the moment, since all
+such choices in $X$ point to $t$. Over an interior row $z$, the
+vertices of $D_X$ are exactly
+\[
+ \begin{array}{ccl}
+   X_z &:& 1\text{ takes its exit},\\
+   A_z &:& 1\text{ takes }J,\\
+   P_z &:& 1\text{ takes its step to }2
+                 \quad\text{if }2\text{ reaches }t .
+ \end{array}
+\]
+The ordinary right state of the prefix is $P_r$. The vertex
+just entered from $U_X$ is $X_u$. We have precisely
+the edges needed in \lem{lem:corridor}, with $M=G$. Thus we may
+list $D_X$ from $X_u$ to any different vertex. Moreover, with
+or without deleting $X_u$, we may list $D_X$ from $P_r$ to
+$X_r,A_r$, or $P_z$ for any other blue row $z\ne u$.
+In this notation the subscripts are states of $G$, not their
+numbers on the cycle. Restore all suppressed choices of $J$
+within the path in question by runs, choosing a required copy
+at its end if necessary. At most one end prescribes such a choice,
+and the possibly omitted $X_u$ does not use one.
+
+\casehead{Opening a listing of $Y$}
+With $t$ fixed at $e$, induction on $[1,t-1]$ gives a listing
+\[
+                     z_1,\ldots,z_m=R_Y
+                 \qquad\text{of }D_Y ,
+\]
+where $z_1$ takes both exits and has all interior steps left.
+Every state of $D_Y$ has a copy with the same labels in $D_X$:
+reverting the changed heads to $t$ can create no cycle because
+$t$ takes $e$. We use only $D_Y\subseteq D_X$ under this
+identification of prefix labels, never an inclusion in the opposite
+direction or an inclusion between the $U$ layers.
+
+Changing $t$ to $e$ gives every state of $U_Y$ a neighbour
+in $D_Y$. Regard this neighbour as its image. Suppose first that
+there are at least two images. A listing of $U_Y$ can be chosen
+with end images $z_1,z_i$ for $i>1$. Indeed start with the listing
+from left already obtained. If both ends map to $z_1$, they
+differ only at $t$. Close the listing to a cycle and cut at the
+first edge at which the image changes, orienting the remaining
+path from the end with image $z_1$. Since $1$ takes its exit in
+$U_Y$ whereas $R_Y$ takes the step to $2$, we have $i<m$.
+
+We can therefore list all of $Y$ from $W=z_{i-1}$ to $R_Y$:
+go backwards to $z_1$, traverse $U_Y$, rejoin at $z_i$, and
+continue forwards. Its last edge is still the one in $D_Y$.
+If the $X$ copy of $W$ is different from $X_u$, traverse $D_X$
+from $X_u$ to that copy and cross to $W$. This gives~\eqref{eq:firstpair}.
+
+If the copy equals $X_u$, we cannot traverse $D_X$ in one
+pass between these ends: the entrance is already the desired exit. Cross directly
+to $W$ and use the last edge of the $Y$ path to insert
+$D_X-X_u$ (Figure~\ref{fig:puncture}). Indeed, in $X$ the
+copies of its ends have the form
+\[
+                  X_r,P_r;\qquad A_r,P_r;\qquad P_z,P_r .
+\]
+In the last case a single interior step of $r$ was changed while
+$2$ still reached $t$. This can only be a change to an extra
+blue exit, since a backward step to an interior vertex would
+form a cycle, and an exit at $1$ would be red. Every trajectory
+of $z$ then reaches $t$, so $z\ne u$. The second assertion of
+\lem{lem:corridor} supplies the path for the insertion between
+the two copies, with matching exterior transfers at both ends.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,
+  point/.style={draw=inkblue,rounded corners=1.5pt,fill=white,
+    minimum height=6.4mm,inner xsep=4pt,minimum width=12mm},
+  route/.style={-{Stealth[length=1.7mm]},inkblue,line width=.7pt},
+  exteriorstep/.style={-{Stealth[length=1.7mm]},ochre,line width=.8pt},
+  routeword/.style={above,inner sep=2pt,font=\small}]
+\node[anchor=east] at (-.97,0) {$X$};
+\node[anchor=east] at (-.97,-1.28) {$Y$};
+\node[point] (l) at (0,0) {$\LL_X$};
+\node[point] (xu) at (3.54,0) {$X_u$};
+\node[point] (w) at (3.54,-1.28) {$W$};
+\node[point] (z) at (7.6,-1.28) {$z_{m-1}$};
+\node[point] (hat) at (7.6,0) {$\widehat z_{m-1}$};
+\node[point] (pr) at (12,0) {$P_r$};
+\node[point] (ry) at (12,-1.28) {$R_Y$};
+\draw[route] (l) -- node[routeword] {via $U_X$} (xu);
+\draw[exteriorstep] (xu) -- (w);
+\draw[route] (w) -- node[routeword] {via $U_Y$} (z);
+\draw[exteriorstep] (z) -- (hat);
+\draw[route] (hat) -- node[routeword] {$D_X-\{X_u\}$} (pr);
+\draw[exteriorstep] (pr) -- (ry);
+\draw[densely dashed,black!65] (z) -- (ry);
+\end{tikzpicture}
+\caption{When the copy of $W$ is $X_u$, cross to $W$ immediately.
+Replace the dashed edge by a visit to the rest of $D_X$.
+The hat denotes the copy in $X$. Vertical arrows change only
+the exterior row.}
+\label{fig:puncture}
+\end{figure}
+
+\casehead{A single image}
+If all of $U_Y$ maps to $z_1$, this set is a clique of choices
+at $t$. In this event $U_X$ consists of $\LL_X$ alone. To see
+this, an original nonlocal backward label at an interior position
+would persist in $Y$ and give another image by changing that
+position at left. One at $t$ would allow $t-1$ to point right
+as well, since the new head of $t$ bypasses $t-1$. With neither
+possibility, a path from $t$ to $1$ in $X$ must follow every
+immediate left step: a crossing points back to $t$. The original
+prefix steps have no duplicates. Cross from $\LL_X$ to $\LL_Y$,
+visit its clique, and enter
+$D_Y$ at $z_1$. Use the same last-edge insertion, this time with
+all of $D_X$. This completes the interior-crossing case.
+
+\subsection{Crossings only at the two ends}
+Now no crossing starts strictly between $1,t$. The interior line
+$G$ on $[2,t-1]$ is identical in $X,Y$, with absorbing roots $1,t$.
+For $t=2$ it consists of one empty assignment. Write $l,r$ for
+its left and right states as before. The trajectory from $2$
+reaches $t$ only at $r$: the first departure from the right steps
+would either reach $1$ or make a cycle. For $t=2$ this means the
+step $1\toarc2$ reaches $t$ immediately.
+
+First suppose some crossing $J$ out of $1$ changes its projected
+head. Retain one such $J$, suppressing duplicates, and temporarily
+omit the unchanged crossings from $1$. Of the crossings out of
+$t$, the unchanged ones are loops in both projections. The changed
+ones are loops in $X$ and point to $h$ in $Y$; retain one such
+label $D$ if any. All repeated labels of a given kind can be
+restored by runs in the two-row path, because their two projected
+heads agree within each row and neither prescribed end uses them.
+
+The following notation describes the states over $z\in G$.
+We omit the subscript when we stay in one interior row. The
+centres $X_z,Y_z$ use both exits. Write $A_z$ and $A'_z$ for
+their alternatives using the first crossing $J$, whenever valid.
+The prime distinguishes the $Y$ copy of a choice from its $X$
+copy.
+\begin{itemize}
+\item In $X$, the state $A_z$ always exists, since $J$ leads to
+$t$ and $t$ takes $e$.
+\item With $1$ taking its exit, the original backward choices at
+$t$ are the labels to vertices reaching $1$ in $z$. They give
+matching cliques in the two layers, adjacent to their respective
+centres $X_z,Y_z$. The notation $X_z\cdots Y_z$ means a traversal
+of both cliques by crossing at one matching label, or the direct
+edge if they are empty. At $l$ write $S$ for the same two-clique
+segment without the centres, starting at the ordinary left step
+of $t$ in layer $X$.
+\item In $Y$, if $h$ reaches $t$ there is also $A'_z$ using $J$
+and $e$. It is adjacent to $Y_z$ and to $A_z$. If $h$ reaches
+$1$ instead, there is $F_z$ using the first exit and $D$, when
+$D$ exists. It is adjacent to $Y_z$ and its backward clique.
+For $h=1$ we count $h$ as reaching $1$.
+\item Only at $r$ there are $B_X,B_Y$ taking $1\toarc2$ and $e$.
+The target is $B_Y$. For $t\ge3$ the backward cliques are empty
+at $r$, since $t\toarc1$ is absent.
+\end{itemize}
+Indeed one of the two genuine exits must be used. With that exit
+fixed these are exactly the choices avoiding a return to their
+own tail. Equal names match over adjacent interior states wherever
+both occur.
+
+In the next two subsections $J$ is a changed crossing out of
+$1$. We retain a matching edge between the two centres over
+$l$ or $r$ to restore the omitted unchanged crossings afterwards.
+
+\subsection{The changed head lies in the interior}
+Suppose $1<h<t$. Partition $G$ into $T,V$ according as $h$ reaches
+$1,t$, respectively. Corollary~\ref{cor:colour} gives a listing
+of $T$ from $l$ to $v$ adjacent to some $w\in V$, and a listing
+of $V$ starting at $r$. We do not prescribe the position of $w$
+on the latter path.
+
+In $T$ each row admits the path $A,X\cdots Y,F$, omitting $F$
+throughout if $D$ is absent. Write $Z=F$ or $Y$, accordingly.
+We must start at $S$ and finish at $A_v$. For an odd number of
+rows start at $l$ with
+\[
+                             S,F,Y,X,A
+\]
+and snake between $A,Z$ along the remaining even number of rows.
+For an even number, write $p$ for the second row. Begin with
+\begin{equation}\label{eq:two-row}
+     S,Y_l,F_l,F_p,Y_p\cdots X_p,X_l,A_l,A_p ,
+\end{equation}
+deleting both $F$'s if absent. This uses the first two rows
+exactly, since $S$ has already covered the backward cliques at
+$l$. Snake through the remaining even number as before. Cross
+from $A_v$ to $A_w$.
+
+Every row in $V$ other than $r$ has the cycle
+$A,X\cdots Y,A',A$. At $r$ the following paths finish at $B_Y$:
+\begin{equation}\label{eq:Vfinish}
+      A,B_X,X,Y,A',B_Y
+        \qquad\text{or}\qquad
+      A',Y,X,A,B_X,B_Y .
+\end{equation}
+Let the order of $V$ be $z_1=r,\ldots,z_b$ and write $w=z_j$.
+For $j>1$ use the cycle at $w$ minus its $AA'$ edge, from $A$ to
+$A'$. Insert the cycles at $z_{j+1},\ldots,z_b$ by successive square
+splices, first on $AX$, then alternating with $YA'$. Continue
+from $A'_w$ by alternating paths between $A',A$ through
+$z_{j-1},\ldots,z_2$, and use the appropriate finish in
+\eqref{eq:Vfinish}. For $j=1$ start with the first path in~\eqref{eq:Vfinish}.
+Insert the subsequent cycles into it, starting on $YA'$ and
+alternating with $AX$. These splices require no
+matching of backward choices between different interior rows.
+In every case the edge $X_rY_r$ survives.
+
+\subsection{The changed head is the first vertex}
+Suppose $h=1$. There is no $A'$. If $t=2$, the backward cliques
+are singletons and the whole listing is
+\[
+                   S,F,Y,X,A,B_X,B_Y
+\]
+with $F$ omitted if absent. Otherwise order $G$ from $l$ to $r$
+by induction. It has at least two states because the interior
+is nonempty. If $|G|$ is odd, start at $l$ with $S,F,Y,X,A$.
+If $|G|$ is even and at least four, use~\eqref{eq:two-row}.
+In both cases alternate the ordinary $A,Z$ paths in the intervening
+rows. There are an odd number of these, so enter $r$ on $Z$ and
+finish with $F,Y,X,A,B_X,B_Y$, again omitting absent $F$'s.
+
+For $|G|=2$ use the following paths according as $D$ is absent
+or present:
+\[
+\begin{aligned}
+ & S,Y_l,Y_r,X_r,X_l,A_l,A_r,B_X,B_Y ;\\
+ & S,F_l,F_r,Y_r,Y_l,X_l,A_l,A_r,X_r,B_X,B_Y .
+\end{aligned}
+\]
+Thus the edge $X_rY_r$ survives except in the last path, which
+keeps $X_lY_l$ instead.
+
+\casehead{Restoring unchanged first crossings}
+Each such label $J_0$ points to $t$ in both projections. Its
+states are exactly two copies of $G$, since $t$ must take $e$.
+At the retained centre edge over $r$ or $l$, switch the first
+label to $J_0$, take the interior listing to its other extreme,
+change exterior layer, and return along the other copy. Change
+the first label back. This works also for the empty interior.
+The two-layer insertion covers exactly the states with first
+label $J_0$; restore further copies by runs. This proves~\eqref{eq:firstpair}
+when some crossing out of $1$ changes its head.
+
+\subsection{Only crossings from the last vertex change}
+Suppose instead that all first crossings continue to point to $t$.
+Retain just one, $J$, in both layers. Some head changes, so there
+is at least one new choice $D:t\toarc h$ in $Y$; retain just one
+such label. Deleting it leaves two copies of a common full prefix
+$H_0$. Only the $Y$ copy has the additional layer using $D$. We first
+find a path through this layer. Its two attachments to the $Y$
+copy of $H_0$ determine where to cross between the two copies.
+
+If $h=1$, contract $t$ to $1$ with $D$ fixed. The result on
+$[1,t-1]$ has closing label $t-1\toarc t$ and only the first
+position has an exit. By \lem{lem:partial} it has a listing from
+left to the break at $1$. The first end attaches to $\LL_Y$ by
+changing $t$, and the last to the state of $H_0$ obtained from $R$
+by replacing the first step by its exit. This is a neighbour of
+$R$ distinct from $\LL,R$. The same statement holds for $t=2$
+with a single contracted state. Apply \lem{lem:chord} to any
+$\LL\fromto R$ listing of $H_0$.
+
+Finally let $1<h<t$. There is a listing of $H_0$ ending in the
+triangle over the right interior state $r$, with $R$ last.
+Indeed traverse the states not using $e$ from $\LL$ as in $U_X$,
+ending with interior state $u\ne r$, since the backward head at
+$t$ must reach $1$. Change $t$ to $e$. Over $G$ the choices at
+$1$ are two universal labels (the exit and $J$), with the single
+option $1\toarc2$ at $r$. Order $G$ from $r$ to $l$. Use the
+perimeter from $u$ to $l$ and back on the two universal labels,
+then snake through the earlier rows down to $r$ and append $R$.
+The last three vertices form the claimed triangle.
+
+In the new layer with $D$ fixed, $1$ must exit. On $[2,t-1]$
+contracting $t$ to $h$ gives a one-ended line, so
+\lem{lem:partial} lists it from left. Attach the start to $\LL_Y$
+by changing $t$, and the finish by switching $t$ to $e$. This
+last attachment is at a state $V$ of $H_0$ distinct from $\LL$,
+since $t$ now uses $e$, and before the final triangle: the
+interior cannot have been $r$, since $h$ would have led back to $t$.
+
+Write the common listing as $v_1=\LL,\ldots,v_j=V,\ldots,v_m=R$.
+Cross at $v_1$ from $X$ to $Y$, use the new layer to reach $v_j$
+there, descend to $v_2$, cross to $X$ and ascend to $v_j$.
+If $j=2$, simply cross at $v_j$. The remaining interval
+$v_{j+1},\ldots,v_m$ contains the whole
+triangle. By \lem{lem:parity} its double admits a listing from
+$v_{j+1}$ in $X$ to $v_m$ in $Y$. Restore the suppressed copies
+by runs. This proves~\eqref{eq:firstpair} in the last case.
+
+\begin{proof}[Conclusion of the proof]
+The listing~\eqref{eq:firstpair} and the alternating listings
+of \sect{sec:firsttwo} prove \prop{prop:C}\blabel{\ref{it:c3}}.
+The other two assertions were proved in Sections~\ref{sec:twoends}
+and~\ref{sec:internal}. Every use of the line theorem in the proof
+of \prop{prop:C} was on fewer than $n$ positions. The induction
+of \sect{sec:hosts} therefore proves \thm{thm:line} for all $n$.
+The projection argument for rooted forests in \sect{sec:projection}
+now gives \thm{thm:main}.
+\end{proof}
+
+\section*{Formalization}
+The proof in this paper is self-contained. Both theorem statements
+also have machine-checked proofs in the companion Lean~4.37.0
+formalization, which uses the Lean standard library without
+Mathlib. In the namespace \texttt{Pivot}, the declarations
+\texttt{rootedTreeGrayCode} and \texttt{rootedMultiTreeGrayCode}
+give \thm{thm:main} for simple graphs and multigraphs, respectively;
+\texttt{lineTheorem} gives \thm{thm:line}.
+
+\section*{Use of generative AI}
+OpenAI language models assisted in developing and checking the
+argument, drafting the manuscript, and constructing the Lean
+formalization.
+
+\begin{thebibliography}{9}
+\bibitem{BM}
+N.~Behrooznia and T.~M\"utze,
+\emph{Listing spanning trees of outerplanar graphs by pivot-exchanges},
+in \emph{42nd International Symposium on Theoretical Aspects of
+Computer Science (STACS 2025)}, LIPIcs \textbf{327},
+Schloss Dagstuhl--Leibniz-Zentrum f\"ur Informatik, 2025, 16:1--16:18.
+\href{https://doi.org/10.4230/LIPIcs.STACS.2025.16}{doi:10.4230/LIPIcs.STACS.2025.16}.
+
+\bibitem{bhlr}
+M.~Bonamy, M.~Hoffmann, C.~Legrand-Duchesne and G.~Rote,
+\emph{A Gray code for arborescences of tournaments},
+\href{https://arxiv.org/abs/2603.28614}{arXiv:2603.28614} (2026).
+
+\bibitem{CGS}
+B.~Cameron, A.~Grubb and J.~Sawada,
+\emph{Pivot Gray codes for the spanning trees of a graph ft.\ the fan},
+Graphs Combin. \textbf{40} (2024), no.~4, Paper No.~78.
+\href{https://doi.org/10.1007/s00373-024-02808-2}{doi:10.1007/s00373-024-02808-2}.
+
+\bibitem{Cummins}
+R.~Cummins,
+\emph{Hamilton circuits in tree graphs},
+IEEE Trans. Circuit Theory \textbf{13} (1966), no.~1, 82--90.
+\href{https://doi.org/10.1109/TCT.1966.1082546}{doi:10.1109/TCT.1966.1082546}.
+
+\bibitem{Knuth}
+D.~E.~Knuth,
+\emph{The Art of Computer Programming}, Vol.~4A:
+\emph{Combinatorial Algorithms, Part~1},
+Addison-Wesley, Upper Saddle River, NJ, 2011.
+
+\bibitem{LW}
+B.~Liu and D.~Wong,
+\emph{Generating pivot Gray codes for spanning arborescences of complete
+digraphs and split digraphs in constant amortized time},
+\href{https://arxiv.org/abs/2610.37783}{arXiv:2610.37783} (2026).
+
+\bibitem{LWLI}
+B.~Liu, D.~Wong, C.-T.~Lam and S.-K.~Im,
+\emph{Generating pivot Gray codes for spanning trees of complete graphs
+in constant amortized time},
+in \emph{Proceedings of the 2026 Annual ACM--SIAM Symposium on
+Discrete Algorithms (SODA)}, SIAM, 2026, 833--870.
+\href{https://doi.org/10.1137/1.9781611978971.33}{doi:10.1137/1.9781611978971.33}.
+\end{thebibliography}
+\end{document}
+

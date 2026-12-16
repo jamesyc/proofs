@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+
+project:
+  name: Pivot Gray codes for spanning trees
+  description: >-
+    For any fixed root of a finite connected undirected graph, its spanning
+    trees admit a listing in which each step changes exactly one parent edge.
+    The result includes multigraphs with distinguishable parallel edges and
+    yields undirected listings by pivot exchanges. The line theorem gives a
+    listing of the valid parent assignments on a bidirected path with two exits
+    and arbitrary extra labeled arcs, from the all-left to the all-right state.
+  authors: [James Chang]
+  responsible_maintainers: [James Chang]
+  license: MIT
+
+classification:
+  arxiv: [math.CO]
+  msc2020: [05C45, 05C05, 05C20]
+
+sources:
+  - title: Pivot Gray codes for spanning trees
+    authors: [James Chang]
+    type: paper
+    location: PivotGray/pivot-gray-codes.pdf
+    relationship: formalizes
+    note: >-
+      The bundled manuscript is v10. The companion Lean development was
+      written against v8. Theorem 1.1 and Theorem 1.2 have the same statements
+      in both versions. The project README identifies the main declarations
+      and the proof modules for the line theorem and the graph reduction.
+  - title: A Gray code for arborescences of tournaments
+    authors: [Marthe Bonamy, Michael Hoffmann, Clément Legrand-Duchesne, Günter Rote]
+    type: paper
+    id: arXiv:2603.28614
+    location: https://arxiv.org/abs/2603.28614
+    relationship: background
+    note: Problem 1 asks for a pivot Gray code of the spanning trees of a connected graph.
+
+related_formalizations:
+  - id: https://github.com/zianyan233/cayley-pivot-random-access/tree/b0fda2bc959fd0e5f6d04c5b961a0a881c4b8354
+    relationship: other
+    note: >-
+      Yuanhongde Wang's RandomAccess.indexed_pivot_code formalizes a cyclic
+      pivot Gray code with ranking and unranking for spanning trees of
+      complete graphs on at least three vertices. This overlaps the
+      complete-graph case of PivotGray's undirected pivot-path theorem.
+
+status:
+  scope: >-
+    The fixed-root statements require a root vertex in a connected undirected
+    graph. The undirected consequences also handle the empty vertex set under
+    the library's conventions. Line lengths include zero. The listings are
+    Hamilton paths. The claims are existential and give neither a cyclic
+    listing nor a running-time bound. Arbitrary directed graphs are outside
+    the scope of the graph theorems.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: other
+      tool_setup: OpenAI language models
+  notes: >-
+    OpenAI language models assisted with the mathematical argument and its
+    checking, the manuscript, the initial Lean development, the Lean module
+    port, the independent statement file, and the verification scripts.
+
+fidelity:
+  divergences: >-
+    Vertices are indexed by Fin n. The sink of a line is none, and each arc
+    has a label local to its tail. An assignment is valid when every selected
+    label is allowed and every parent trajectory reaches the sink. The graph
+    statements use parent maps whose roots fix themselves. The formalization
+    proves unique orientation for a single root using the minimal connected
+    spanning-subgraph definition of a tree. The Lean proof lifts the simple
+    support listing to parallel copies after the rooted-forest induction.
+
+review:
+  status: machine-checked
+  notes: >-
+    Lean 4.37.0 builds the proof. CI compares the five selected declarations
+    against a separately compiled Challenge and replays the solution with
+    Lean's kernel, con-ron, and NanoDa. The manuscript reports automated
+    assistance in checking the mathematics. External human peer review has
+    not been reported.
+
+alignment:
+  namespace: Pivot
+  statements:
+    - source: Theorem 1.1, simple graphs with a fixed root
+      lean: Pivot.rootedTreeGrayCode
+      module: Pivot
+      status: proved
+    - source: Theorem 1.1, multigraphs with a fixed root
+      lean: Pivot.rootedMultiTreeGrayCode
+      module: Pivot
+      status: proved
+    - source: Undirected pivot consequence of Theorem 1.1 for simple graphs
+      lean: Pivot.spanningTreeGrayCode
+      module: Pivot
+      status: proved
+    - source: Undirected pivot consequence of Theorem 1.1 for multigraphs
+      lean: Pivot.multiTreeGrayCode
+      module: Pivot
+      status: proved
+    - source: Theorem 1.2, the line theorem with prescribed endpoints
+      lean: Pivot.lineTheorem
+      module: Pivot
+      status: proved

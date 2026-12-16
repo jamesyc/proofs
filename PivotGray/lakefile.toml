@@ -1,0 +1,10 @@
+name = "pivot"
+version = "0.1.0"
+defaultTargets = ["Pivot"]
+
+[[lean_lib]]
+name = "Pivot"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "Challenge"

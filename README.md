@@ -3,6 +3,7 @@
 This repository is a collection of mathematical proofs.
 
 - [The sharp upper bound for signed trees](Spiro/README.md) (Lean 4.37.0)
+- [Pivot Gray codes for spanning trees](PivotGray/README.md) (Lean 4.37.0)
 
 ## Checking proofs
 
@@ -11,9 +12,9 @@ sandboxed Comparator with Lean’s kernel, con-ron, and NanoDa. Push and pull
 request runs cache compiled modules and their Lake traces. Mathlib projects
 also cache their targeted dependency downloads.
 
-Choose **Actions → CI → Run workflow** for a cold verification.
-Manual runs rebuild the project modules from source and fetch pinned Mathlib
-artifacts fresh for Spiro.
+Choose **Actions → CI → Run workflow** for a cold verification of all proofs.
+Manual runs rebuild project modules from source and fetch fresh, pinned Mathlib
+artifacts for projects with Mathlib prefetch configured.
 
 ## Adding a Lean proof
 

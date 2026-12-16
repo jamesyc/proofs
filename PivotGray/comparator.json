@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Pivot",
+  "theorem_names": [
+    "Pivot.rootedTreeGrayCode",
+    "Pivot.rootedMultiTreeGrayCode",
+    "Pivot.spanningTreeGrayCode",
+    "Pivot.multiTreeGrayCode",
+    "Pivot.lineTheorem"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

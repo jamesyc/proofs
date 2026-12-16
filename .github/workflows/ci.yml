@@ -33,6 +33,7 @@ jobs:
         include:
           - project: Spiro
             mathlib-cache-targets: Challenge Solution
+          - project: PivotGray
     defaults:
       run:
         shell: bash
