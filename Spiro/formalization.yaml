@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+
+project:
+  name: The sharp upper bound for signed trees
+  description: >-
+    For every n ≥ 5, the maximum over n-vertex trees of the minimum signed
+    Wiener index over all edge signings is ⌊(7n² − 20n + 24)/12⌋. Spiro.upper
+    gives an edge signing within the bound for every tree. Spiro.attained
+    gives a balanced double star for which every signing meets or exceeds
+    the bound. Together they establish the upper half of Spiro's Conjecture
+    6.4 in this range.
+  authors: [James Chang]
+  responsible_maintainers: [James Chang]
+  license: MIT
+
+classification:
+  arxiv: [math.CO]
+  msc2020: [05C05, 05C09, 05C22]
+
+sources:
+  - title: A proof of the upper half of Spiro’s Signed-Tree Conjecture
+    authors: [James Chang]
+    type: original-proof
+    location: Spiro/docs/proof.md
+    relationship: other
+    note: Working proof of the unrestricted upper bound for n ≥ 5, included with the Lean development.
+  - title: The Wiener Index of Signed Graphs
+    authors: [Sam Spiro]
+    type: paper
+    id: arXiv:2106.11869
+    location: https://arxiv.org/html/2106.11869v1#S6.Thmthm4
+    relationship: background
+    note: Conjecture 6.4 poses the extremal question, including the upper bound by a double star.
+  - title: Disproof of a conjecture on the minimum Wiener index of signed trees
+    authors: [Songlin Guo, Wei Wang, Chuanming Wang]
+    type: paper
+    id: arXiv:2208.01984
+    location: https://arxiv.org/abs/2208.01984
+    relationship: background
+    note: Gives counterexamples to the lower half for every n ≥ 30.
+  - title: Spiro's lower bound for the signed Wiener index of trees holds exactly up to 29 vertices
+    authors: [Tyler Satchel Orden]
+    type: paper
+    id: aiXiv:2612.05118v1
+    location: https://aixiv.online/abs/2612.05118
+    relationship: background
+    note: >-
+      Proves the same closed form for the maximum within double stars for
+      n ≥ 5 and reports exhaustive checks of the upper bound over all trees
+      for 5 ≤ n ≤ 28. The preprint leaves the unrestricted upper bound open.
+
+status:
+  scope: >-
+    The formalization proves the sharp upper bound and balanced-double-star
+    attainment for n ≥ 5. The original conjecture's lower bound, the cases
+    n < 5, and classification of all maximizing trees are outside its scope.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: other
+      tool_setup: ChatGPT
+  notes: >-
+    James Chang used ChatGPT to generate the mathematical proof and its Lean
+    formalization. The archive also records AI assistance with documentation
+    and verification scripts.
+
+fidelity:
+  divergences: >-
+    Lean sums over ordered vertex pairs, with zero on the diagonal, so
+    Spiro.score_twice relates its score to twice the unordered-pair index.
+    Vertex sets are represented by Fin n. A signing is defined on all
+    unordered pairs, and the path sum reads only its values on tree edges.
+    The proof uses direct path-cost certificates in place of an explicit
+    lowest-common-ancestor function.
+
+review:
+  status: machine-checked
+  notes: >-
+    The working proof records internal review. The Lean build, axiom audit,
+    and independent kernel comparisons are documented in Spiro/docs/checks.md.
+    External human review has not been reported.
+
+alignment:
+  namespace: Spiro
+  statements:
+    - source: Upper bound in Spiro's Conjecture 6.4 for n ≥ 5
+      lean: Spiro.upper
+      module: Solution
+      status: proved
+      note: Gives an edge signing within twice the closed-form bound for each tree.
+    - source: Balanced-double-star attainment in the working proof
+      lean: Spiro.attained
+      module: Solution
+      status: proved
+      note: Constructs a balanced double star whose score is at least twice the bound under every signing.

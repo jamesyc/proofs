@@ -1,23 +1,47 @@
 name: CI
 
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+    tags-ignore:
+      # Palomar deletes these temporary authentication tags after intake.
+      - 'palomar-verify-*'
+  pull_request:
 
 permissions:
   contents: read
 
 jobs:
-  repository-checks:
+  spiro:
+    name: Build Spiro
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Spiro
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 2
           persist-credentials: false
 
-      - name: Check README and license
-        run: |
-          test -s README.md
-          test -s LICENSE
+      - name: Set up Lean
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          lake-package-directory: Spiro
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: false
 
-      - name: Check whitespace
-        run: git diff-tree --root --first-parent -m -r --check HEAD
+      - name: Cache Lake builds
+        id: lake-cache
+        uses: actions/cache@2c8a9bd7457de244a408f35966fab2fb45fda9c8 # v6.0.0
+        with:
+          path: Spiro/.lake
+          key: spiro-lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Spiro/lean-toolchain', 'Spiro/lakefile.toml', 'Spiro/lake-manifest.json') }}-${{ hashFiles('Spiro/**/*.lean') }}
+          restore-keys: spiro-lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Spiro/lean-toolchain', 'Spiro/lakefile.toml', 'Spiro/lake-manifest.json') }}-
+
+      - name: Fetch prebuilt Mathlib dependencies
+        if: steps.lake-cache.outputs.cache-hit != 'true'
+        run: lake exe cache get Challenge Solution
+
+      - name: Build and compare the proof
+        run: python3 verify.py
