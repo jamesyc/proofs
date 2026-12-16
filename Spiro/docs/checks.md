@@ -23,10 +23,7 @@ revision in the manifest. All local Lean files begin with `module`.
   lean4lean binary did not read these compiled modules (incompatible header)
   and did not accept a file via `--from-export`; it is not counted as a pass.
 
-The verification script reproduces the commands and also checks the public
-definition and theorem text. Its standalone finite examples are sanity checks,
-not part of the formal argument. The archive omits third-party packages,
-toolchains, generated modules and export files.
+For the current CI commands, see [Build and check](../README.md#build-and-check).
 
 ## SHA-256 of the checked exports
 

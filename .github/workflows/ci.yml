@@ -7,17 +7,36 @@ on:
       # Palomar deletes these temporary authentication tags after intake.
       - 'palomar-verify-*'
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  spiro:
-    name: Build Spiro
+  source-layout:
+    name: Check Lean sources
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check module headers and source sizes
+        run: python3 .github/scripts/check-lean-sources.py
+
+  proof:
+    name: Build ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: Spiro
+            mathlib-cache-targets: Challenge Solution
     defaults:
       run:
-        working-directory: Spiro
+        shell: bash
+        working-directory: ${{ matrix.project }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -26,22 +45,43 @@ jobs:
       - name: Set up Lean
         uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
         with:
-          lake-package-directory: Spiro
+          lake-package-directory: ${{ matrix.project }}
           auto-config: false
           use-github-cache: false
           use-mathlib-cache: false
 
-      - name: Cache Lake builds
-        id: lake-cache
+      - name: Cache Lean modules and Mathlib downloads
+        if: github.event_name != 'workflow_dispatch'
         uses: actions/cache@2c8a9bd7457de244a408f35966fab2fb45fda9c8 # v6.0.0
+        env:
+          MODULE_CACHE_PREFIX: lean-modules-v1-${{ matrix.project }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles(format('{0}/lean-toolchain', matrix.project), format('{0}/lakefile.*', matrix.project), format('{0}/lake-manifest.json', matrix.project)) }}
         with:
-          path: Spiro/.lake
-          key: spiro-lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Spiro/lean-toolchain', 'Spiro/lakefile.toml', 'Spiro/lake-manifest.json') }}-${{ hashFiles('Spiro/**/*.lean') }}
-          restore-keys: spiro-lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Spiro/lean-toolchain', 'Spiro/lakefile.toml', 'Spiro/lake-manifest.json') }}-
+          path: |
+            ${{ matrix.project }}/.lake/build
+            ${{ matrix.mathlib-cache-targets != '' && format('{0}/.lake/mathlib-downloads', matrix.project) || '' }}
+          key: ${{ env.MODULE_CACHE_PREFIX }}-${{ hashFiles(format('{0}/**/*.lean', matrix.project)) }}
+          restore-keys: ${{ env.MODULE_CACHE_PREFIX }}-
 
       - name: Fetch prebuilt Mathlib dependencies
-        if: steps.lake-cache.outputs.cache-hit != 'true'
-        run: lake exe cache get Challenge Solution
+        if: matrix.mathlib-cache-targets != ''
+        env:
+          MATHLIB_CACHE_DIR: ${{ github.workspace }}/${{ matrix.project }}/.lake/mathlib-downloads
+          MATHLIB_CACHE_TARGETS: ${{ matrix.mathlib-cache-targets }}
+        run: |
+          read -r -a targets <<< "$MATHLIB_CACHE_TARGETS"
+          lake exe cache get "${targets[@]}"
 
-      - name: Build and compare the proof
-        run: python3 verify.py
+      - name: Verify a cold project build
+        if: github.event_name == 'workflow_dispatch'
+        run: test ! -e .lake/build
+
+      - name: Install the Comparator sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          if [[ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+
+      - name: Compare the proof with its Challenge
+        run: python3 "$GITHUB_WORKSPACE/.github/scripts/compare-proof.py"

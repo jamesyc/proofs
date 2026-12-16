@@ -29,32 +29,18 @@ about the other half of the conjecture.
 
 ## Build and check
 
-Use the official Lean **4.37.0** distribution, Python 3.10+ for the optional
-check harness, and the exact dependencies in `lake-manifest.json`. From the
-project root, with the matching Lean binaries on PATH:
+From `Spiro`, use the official Lean **4.37.0** distribution and the exact
+dependencies in `lake-manifest.json`. Prefetch Mathlib for a faster first build.
 
 ```sh
-lake exe cache get Mathlib.Combinatorics.SimpleGraph.Acyclic Mathlib.Tactic.Linarith Mathlib.Tactic.Ring
-lake build Challenge
-lake build Solution
-lake env lean Audit.lean
-python3 verify.py
+lake exe cache get Solution
+lake build
 ```
 
-`lake build` defaults to the proof, not the statement skeleton. Challenge
-and Solution are **separate roots**: do not import both together. The two
-intentional `sorry` placeholders in `Challenge.lean` are precisely the goals;
-the solution neither imports Challenge nor uses any placeholders or custom
-axioms. `Spiro/Statement.lean` mirrors the definitions independently.
-
-`python3 verify.py --source-only` checks the textual interface, pins, and
-small regression examples (not proofs). The full script also checks the
-axioms, exports exactly the two named theorems and their dependencies,
-replays the solution using both bundled Lean checkers, then runs
-`con-ron` and `con-leche` in verified comparison mode. It requires the
-official distribution with these executables. The JSON file records the
-interface and permitted axioms; the script runs the bundled checkers
-directly and does not require a separate comparator wrapper.
+Run `lake env lean Audit.lean` after building to inspect the axioms. CI builds
+`Challenge` and `Solution` separately, compares the statements using
+`comparator.json`, and checks the solution with Lean’s kernel, con-ron, and
+NanoDa. The two placeholders in `Challenge.lean` mark the statements to prove.
 
 ## Proof guide
 
