@@ -1,0 +1,715 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[letterpaper,textwidth=5.8in,textheight=8.65in,centering]{geometry}
+\usepackage{tikz}
+\usepackage[unicode,hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Polynomial dependence in the Erdős–Pósa theorem for planar minors},
+  pdfauthor={James Chang},
+  pdfsubject={Packing and covering vertex-disjoint minor models},
+  pdfkeywords={Erdős–Pósa property, graph minors, treewidth, expansion}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\tw}{tw}
+\newcommand{\av}{\overline{d}}
+\newcommand{\EP}{Erd\H{o}s--P\'osa}
+\newcommand{\mbib}[2]{\href{https://doi.org/#1}{\emph{#2}}}
+
+\begin{document}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\title[The Erd\H{o}s--P\'osa bound for planar minors]
+      {Polynomial dependence in the Erd\H{o}s--P\'osa theorem\\
+       for planar minors}
+\author{James Chang}
+\date{}
+\subjclass[2020]{Primary 05C83; Secondary 05C69, 05C75}
+\keywords{Erd\H{o}s--P\'osa property, graph minors, treewidth, expansion}
+
+\begin{abstract}
+Let $H$ be a nonempty planar graph on $h$ vertices, and let $k$ be the
+maximum number of pairwise vertex-disjoint $H$-minor models in a graph $G$.
+We prove that $h^{O(1)} k\log(k+1)$ vertices suffice to meet every
+$H$-model in $G$, answering a question of Cames van Batenburg, Huynh,
+Joret and Raymond. If $H$ is connected and $k>0$, we find a separation
+of order $h^{O(1)}\log(\tw(G)+2)$ such that one side contains an
+$H$-model but its interior does not. We also show that an $n$-vertex
+graph of average degree at least $6r$ has a subgraph of treewidth at
+least $r$ on $O(r^6\log(n+1))$ vertices, for every integer $r\ge1$.
+\end{abstract}
+
+\maketitle
+
+\section{Packing and covering minor models}\label{sec:intro}
+
+All graphs are finite, simple and undirected. An \emph{$H$-model} in a
+graph $G$ is a family $(B_x:x\in V(H))$ of pairwise disjoint nonempty
+vertex sets such that each $G[B_x]$ is connected and, for every $xy\in
+E(H)$, some edge of $G$ joins $B_x$ to $B_y$. The $B_x$ are its
+\emph{branch sets}; their union is its \emph{support}. Thus $H$ is a
+minor of $G$ if and only if $G$ contains an $H$-model. For nonempty $H$,
+write $\nu_H(G)$ for the maximum number of $H$-models with pairwise
+disjoint supports, and $\tau_H(G)$ for the minimum number of vertices
+meeting the support of every $H$-model in $G$.
+
+For $H=K_3$ these are the maximum number of vertex-disjoint cycles and
+the minimum size of a feedback vertex set, respectively. The theorem of
+Erd\H{o}s and P\'osa~\cite{EP} bounds the latter by $O(k\log(k+1))$,
+where $k$ is the former. Cames van Batenburg, Huynh, Joret and
+Raymond~\cite[Theorem~1.1]{CHJR} proved that, for every planar graph $H$,
+\[
+  \tau_H(G)\le c(H)k\log(k+1),\qquad k=\nu_H(G).
+\]
+They asked whether $c(H)$ could be taken polynomial in $|V(H)|$.
+The earlier decomposition and grid-minor theorems of Chekuri and
+Chuzhoy~\cite{CCdecomp,CCgrid} give polynomial dependence on $|V(H)|$
+at the expense of a higher power of the logarithm
+(see the discussion following \cite[Theorem~1.1]{CHJR}).
+
+\begin{theorem}\label{thm:main}
+There are absolute constants $C,a>0$ such that, for every nonempty
+planar graph $H$ on $h$ vertices and every graph $G$,
+\[
+  \tau_H(G)\le C h^a k\log(k+1),\qquad k=\nu_H(G).
+\]
+\end{theorem}
+
+The host graph $G$ need not be planar. The proof gives $a=127$ using
+the excluded-grid bound of Chuzhoy and Tan~\cite{CT}. We write $\log$
+for the binary logarithm and $\ln$ for the natural logarithm.
+
+\subsection*{The separation used in the proof}
+Suppose that $H$ is connected and $k\ge1$. One might try to find an $H$-model
+of small order, delete it and proceed by induction on $k$. Even for a
+triangle this fails: in a long cycle every triangle model uses the entire
+cycle. Deleting one vertex, however, leaves a path, which contains no
+triangle model.
+
+More generally, we seek disjoint sets $U,Z\subseteq V(G)$ such that
+\begin{equation}\label{eq:pair}
+  N_G(U)\subseteq Z,\qquad
+  G[U]\text{ is $H$-minor-free},\qquad
+  G[U\cup Z]\text{ contains an $H$-model}.
+\end{equation}
+Here $N_G(U)$ consists of the vertices outside $U$ with a neighbour
+in $U$. We allow $U=\varnothing$. We may delete $U\cup Z$ for the
+packing and pay only $|Z|$ for the cover. Indeed, a model avoiding $Z$
+has connected support and hence cannot meet both $U$ and
+$V(G)\setminus(U\cup Z)$.
+
+To bound $|Z|$ in Lemma~\ref{lem:separation}, we choose a smallest set $X$ such that the components
+of $G-X$ are $H$-minor-free and each has at most $d$ neighbours
+in $X$, where $d$ is polynomial in $h$. Contract these components to
+single vertices. If the resulting graph, or a further contraction of
+disjoint stars, has a dense subgraph,
+Sections~\ref{sec:dense} and~\ref{sec:local} give a small model there.
+We lift the model through the stars and put the vertices of $X$ it
+uses into $Z$. For each contracted component in the model, we add
+only its neighbours in $X$ to $Z$; we need no bound on the order of
+the component itself.
+
+The comparison between completing a neighbourhood to a clique and
+retaining a star comes from the wheel-minor argument of Aboulker
+et al.~\cite[\S3, Claims~3.2 and~3.3]{Wheel} and the planar-minor
+argument of Cames van Batenburg et al.~\cite[\S8, Claims~1 and~2]{CHJR}.
+We apply it twice in the sparse case, first to the vertices of $X$
+and then to the components with large boundary. This gives a group
+of vertices of $X$ whose neighbourhood can be controlled. Unless
+it gives a pair as in~\eqref{eq:pair}, a few bags of a tree
+decomposition can replace the group, contradicting the minimum
+cardinality of $X$.
+
+\subsection*{Treewidth}
+A tree decomposition of $G$ consists of a tree and a vertex set of $G$,
+called a bag, at each node. The bags containing a given vertex induce
+a nonempty subtree, and for each edge some bag contains both ends.
+The treewidth $\tw(G)$ is the least possible maximum bag size minus one.
+A bound on bag size passes to minors: when contracting an edge, identify
+its ends in every bag, noting that their two subtrees intersect. We use
+also that a graph of treewidth at most $w$ is $w$-degenerate. Indeed,
+after pruning leaf bags contained in their neighbours, a vertex private
+to a leaf bag has degree at most $w$; the one-bag case is immediate.
+The same argument applies to every nonempty subgraph.
+
+\section{Small subgraphs of large treewidth}\label{sec:dense}
+
+For a nonempty graph $F$ put $\av(F)=2|E(F)|/|V(F)|$. We adapt
+Montgomery's ball-growth and routing argument for logarithmically
+small clique minors~\cite[Propositions~8 and~10 and Lemma~11]{Montgomery}.
+For treewidth we need not extract a clique minor: it suffices to retain
+a small graph in which no bag of size at most $r$ can separate the
+chosen centres into components with at most half the centres each.
+
+\begin{lemma}\label{lem:dense}
+There is an absolute constant $C_0$ such that, for every integer $r\ge1$,
+each $n$-vertex graph of average degree at least $6r$ has a subgraph of
+treewidth at least $r$ on at most $C_0 r^6\log(n+1)$ vertices.
+\end{lemma}
+
+\begin{proof}
+We have $n\ge2$. For $1\le x\le n$ put
+\[
+ f(x)=2+\frac{\ln x}{\ln n}-\frac{1}{1+\ln x}.
+\]
+Choose a nonempty induced subgraph $F$ maximizing $\av(F)/f(m)$, where
+$m=|V(F)|$. Since $f$ is increasing and $1\le f\le3$, we have
+$\av(F)\ge2r$. In particular $\tw(F)\ge r$ by degeneracy.
+Fix a sufficiently large absolute constant $C_1\ge1$. If
+$m<C_1(r+1)^6$, take $F$ itself. Since $(r+1)^6\le 2^6r^6$, a single
+choice of $C_0$ will cover this case and the order bound below.
+Assume henceforth that
+\begin{equation}\label{eq:m}
+ m\ge C_1(r+1)^6.
+\end{equation}
+All lower bounds on $m$ below can be met by one choice of $C_1$.
+
+\smallskip
+\noindent\emph{Expansion.}
+We claim that every nonempty $S\subseteq V(F)$ of size $s\le m^{63/64}$
+satisfies
+\begin{equation}\label{eq:expansion}
+ |N_F(S)|\ge\lambda s,\qquad
+ \lambda=\frac{1}{1536}\left(\frac{\ln m}{\ln n}+\frac{1}{\ln m}\right).
+\end{equation}
+Since $\lambda\le1$, we need only consider $|N_F(S)|<s$. Write
+$B=S\cup N_F(S)$ and $p=|B|$. Then $p\le2s\le m^{127/128}$.
+By maximality and the monotonicity of $f$, $\av(F-S)\le\av(F)$.
+Every edge lost on deleting $S$ lies in $F[B]$, whence
+\[
+ s\av(F)\le 2|E(F)|-2|E(F-S)|
+ \le 2|E(F[B])|\le p\av(F)\frac{f(p)}{f(m)}.
+\]
+It follows that
+\[
+ \frac{|N_F(S)|}{s}
+ \ge\frac{f(m)-f(p)}{f(p)}
+ \ge \frac{1}{384}\left(\frac{\ln m}{\ln n}
+                       +\frac{\ln m}{(1+\ln m)^2}\right)
+ \ge\lambda.
+\]
+The middle inequality uses $\ln(m/p)\ge(\ln m)/128$ and $f(p)\le3$.
+
+Set $R=\lceil4\ln m/\lambda\rceil+1$. The two summands in
+\eqref{eq:expansion} give, respectively,
+\begin{equation}\label{eq:twoR}
+ R=O(\log n)\qquad\text{and}\qquad R=O((\ln m)^2).
+\end{equation}
+The first bound controls the final order; the second controls how many
+vertices we may forbid while choosing paths. For disjoint sets $A,W$
+in $V(F)$ with $A\ne\varnothing$ and $|W|\le\lambda |A|/2$, let
+$B_R(A;W)$ be the vertices at distance at most $R$ from $A$ in $F-W$.
+Then
+\begin{equation}\label{eq:growth}
+ |B_R(A;W)|>m^{63/64}.
+\end{equation}
+Indeed, so long as the current ball has size at most $m^{63/64}$, at
+least half the lower bound in~\eqref{eq:expansion} survives the deletion
+of $W$. Its size therefore grows by a factor of at least $1+\lambda/2$
+per step. Since $\ln(1+\lambda/2)\ge\lambda/4$, continuing for $R$ steps
+would give more than $m$ vertices.
+
+\smallskip
+\noindent\emph{Disjoint sets of small radius.}
+We choose $\ell=\lfloor m^{12/64}\rfloor$ pairwise disjoint sets
+$S_1,\ldots,S_\ell$, each of size $s_0=\lfloor m^{25/64}\rfloor$, such
+that each $F[S_i]$ has radius at most $R$. If $W$ is the union of the
+sets chosen so far, then $|W|\le \ell s_0\le m^{37/64}$. For large $m$
+we can take a set $A$ of $\lfloor m^{38/64}\rfloor$ vertices outside $W$.
+Since $\lambda\ge 1/(1536\ln m)$, we have $|W|\le\lambda|A|/2$.
+The ball in~\eqref{eq:growth} is the union of the balls from the individual
+vertices of $A$. One of these has more than $m^{63/64}/|A|\ge m^{25/64}$
+vertices. The first $s_0$ vertices in a breadth-first search from its
+centre in $F-W$ give the next set.
+
+\smallskip
+\noindent\emph{Paths between the sets.}
+Starting afresh with $W=\varnothing$, choose paths as follows. For any
+pair $i,j$ not yet joined for which $F-W$ contains an $S_i$--$S_j$
+path of length at most $2R$, keep one such path and add all its vertices
+to $W$. Stop when no further pair can be joined. The paths are
+vertex-disjoint, but a path may meet sets other than its two end sets.
+At termination,
+\[
+ |W|\le\binom{\ell}{2}(2R+1)
+       =O\bigl(m^{24/64}(\ln m)^2\bigr)\le\lambda s_0/4.
+\]
+Thus $|S_i\setminus W|\ge s_0/2$ and~\eqref{eq:growth} applies to
+each $S_i\setminus W$ with this same $W$. Counting incidences between
+vertices and the resulting balls, we find a vertex in $u$ of the balls,
+where
+\[
+ u\ge\ell m^{-1/64}\ge\tfrac12 m^{11/64}.
+\]
+Let $I$ be their index set. Every pair in $I$ was joined.
+Indeed, its two balls meet in $F-W$. The two paths to their common
+vertex give a walk of length at most $2R$ between the sets, and hence
+a path that could have been added if the pair were unjoined.
+
+\smallskip
+\noindent\emph{A treewidth witness.}
+Put $t=4r+1$. Since $11/64>1/6$, condition~\eqref{eq:m} ensures
+$u\ge t$ for sufficiently large $C_1$. Choose $t$ indices in $I$
+and keep the paths for all pairs of chosen indices. In each chosen
+set join every end of these paths to a centre by a path inside the
+set of length at most $R$. Let $P$ be the union of the centres and
+the retained paths, including these internal paths. By~\eqref{eq:twoR},
+\[
+ |V(P)|\le t+\binom t2(4R+1)=O(r^2\log(n+1)).
+\]
+
+Suppose that $P$ has treewidth less than $r$. Apply the marked-bag
+lemma (Lemma~\ref{lem:marked} below) to the $t$ centres with $q=2r+1$.
+Since $t<2q$, deleting the vertices of at most one bag leaves components
+with at most $2r$ centres each. Let $S$ be this set of at most $r$
+deleted vertices. At most $r$ chosen sets meet $S$. Start at the centre of
+a chosen set disjoint from $S$. At most $r$ further destinations
+have their chosen path from this set meeting $S$, because the paths
+between sets are vertex-disjoint. Every other centre in a chosen
+set disjoint from $S$ can be reached along the two internal paths and
+the path between the sets, all avoiding $S$. Including the starting
+centre, its component contains at least $t-2r=2r+1$ centres, a
+contradiction. Thus $\tw(P)\ge r$.
+\end{proof}
+
+\section{Density in graphs of bounded treewidth}\label{sec:local}
+
+We shall apply Lemma~\ref{lem:dense} to a minor whose order may be large
+even when its treewidth is small. The following two lemmas allow us to
+replace the order by a bound on the bag size. We also use the first lemma
+in the exchange argument of Section~\ref{sec:exchange}.
+
+\begin{lemma}\label{lem:marked}
+Suppose $F$ has a tree decomposition with bags of size at most $b$.
+For $W\subseteq V(F)$ and an integer $q\ge1$, there is a union $Y$ of
+at most $\lfloor |W|/q\rfloor$ bags such that every component of $F-Y$
+contains fewer than $q$ vertices of $W$.
+\end{lemma}
+
+\begin{proof}
+Place a mark for each vertex of $W$ at one node whose bag contains it.
+Root the tree. While the remaining tree has at least $q$ marks, select
+a deepest node whose remaining descendant subtree, including the node
+itself, contains at least $q$ marks. Remove this subtree from the working
+tree. The removed sets of marks are disjoint, giving the asserted bound.
+
+In the original tree with just the selected nodes deleted, every component
+has fewer than $q$ marks. Indeed, at each removal the remaining child
+subtrees of the selected node have fewer than $q$ marks by maximality of
+its depth. Earlier removals are separated from these subtrees by nodes
+already selected. The final remainder also has fewer than $q$ marks.
+Take $Y$ to be the union of the selected bags. For each component of
+$F-Y$, the nodes whose bags meet that component form a connected subtree
+avoiding the selected nodes, since the subtrees for adjacent vertices
+intersect. This subtree contains the marks of all vertices of $W$ in
+the component.
+\end{proof}
+
+\begin{lemma}\label{lem:density}
+Let $F$ be a nonempty graph with a tree decomposition of bag size at
+most $w\ge1$. Some nonempty induced subgraph of $F$ has at most $12w$
+vertices and average degree at least $\av(F)/2$.
+\end{lemma}
+
+\begin{proof}
+If $|V(F)|\le12w$, take $F$ itself. Suppose $m=|V(F)|>12w$.
+Apply Lemma~\ref{lem:marked} with $W=V(F)$
+and $q=\lfloor m/2\rfloor+1$ to obtain a set $S$ of size at most $w$
+such that every component of $F-S$ has order at most $m/2$. Group the
+components into two sets of vertices $A_1,A_2$, each of size at most
+$2m/3$. To do this, take as $A_1$ a component of order at least $m/3$
+if one exists. Otherwise add components to $A_1$ until its size first
+reaches $m/3$. There are enough vertices outside $S$, and in either case
+$m/3\le |A_1|\le 2m/3$.
+
+The induced subgraphs on $A_1\cup S$ and $A_2\cup S$ cover all edges.
+Their orders sum to $m+|S|$, and each is at most $2m/3+w\le3m/4$.
+Consequently one of them has average degree at least
+$\av(F)/(1+w/m)$. Repeat with that subgraph until its order is at most
+$12w$. If $m_0,\ldots,m_{j-1}$ are the orders just before the successive
+splits, then $m_{j-1}>12w$ and $m_{i+1}\le 3m_i/4$. Reading this
+sequence backwards gives
+\[
+ \prod_{i=0}^{j-1}\left(1+\frac{w}{m_i}\right)
+ \le \exp\left(\sum_{i=0}^{j-1}\frac{w}{m_i}\right)
+ \le \exp\left(\frac{1}{12}\sum_{i=0}^\infty(3/4)^i\right)
+ =e^{1/3}<2 .
+\]
+Thus the last subgraph has average degree at least $\av(F)/2$.
+\end{proof}
+
+\section{A boundary exchange for connected models}\label{sec:exchange}
+
+We distinguish the bound $b$ on bag size for graphs excluding $H$ from
+the bound $w$ for the host. Only $w$ occurs inside a logarithm.
+
+\begin{proposition}\label{prop:width}
+Let $H$ be a connected graph on $h\ge1$ vertices and let $b\ge h$ be an
+integer such that every $H$-minor-free graph has treewidth less than $b$.
+If $\tw(G)<w$ for an integer $w\ge1$, then
+\[
+ \tau_H(G)\le C_2 b^{14}\nu_H(G)\log(w+1)
+\]
+for an absolute constant $C_2$.
+\end{proposition}
+
+\subsection{Neighbourhoods under star contractions}\label{sec:stars}
+
+A \emph{star contraction} contracts each of a family of pairwise
+vertex-disjoint stars to a vertex, discarding loops and repeated edges.
+The stars need not be induced, and we allow the empty family. We will
+use the following sparsity condition on a graph $J$, with parameter
+$D$:
+\begin{equation}\label{eq:sparse}
+ \begin{gathered}
+ \text{Every nonempty subgraph of every star contraction of $J$}\\
+ \text{has average degree less than $D$.}
+ \end{gathered}
+\end{equation}
+
+The clique-to-star comparison of Aboulker et al.~\cite[\S3, Claim~3.3]{Wheel} and Cames van Batenburg et al.~\cite[\S8, Claim~2]{CHJR} gives the following consequence of
+\eqref{eq:sparse}. Take disjoint sets $P,B\subseteq V(J)$
+with $P\ne\varnothing$, and suppose each vertex of $B$ has at most $q$
+neighbours in $P$, where $q\ge2$. Form a graph $J^*$ on $P$ by keeping
+the edges of $J[P]$ and making $N_J(v)\cap P$ a clique for each $v\in B$.
+Then
+\begin{equation}\label{eq:torso}
+ \av(J^*)\le qD/2.
+\end{equation}
+Indeed, for each vertex of $B$ having a neighbour in $P$, choose one
+such neighbour uniformly at random and contract the vertex into it.
+These are disjoint stars centred in $P$. Take the induced graph on the
+resulting vertices of $P$. Each original edge of $J[P]$ remains, and
+any other edge $xy$ of $J^*$ appears with probability at least $2/q$:
+it suffices that one fixed common neighbour in $B$ choose $x$ or $y$.
+Counting each edge only once gives an expected average degree of at least
+$2\av(J^*)/q$, so~\eqref{eq:sparse} implies~\eqref{eq:torso}.
+
+Suppose $X\subseteq V(J)$ and $V(J)\setminus X$ is independent. Call
+the vertices of $X$ \emph{terminals} and the remaining vertices
+\emph{centres}. For $S\subseteq X$ let $W(S)$ consist of $S$, its
+neighbours in $X$, and all terminals sharing a centre with a member
+of $S$.
+
+\begin{lemma}\label{lem:neighbours}
+Let $D,L$ be positive integers, $T=8DL$ and $d=16DTL$.
+Suppose $X\ne\varnothing$, every centre has degree at most $d$, and
+$J$ satisfies~\eqref{eq:sparse}. Then either
+\begin{itemize}
+\item there is a terminal $x$ with $|W(\{x\})|<d$, or
+\item there is a set $S$ of $L$ terminals with $|W(S)|\le
+(2D^2+2)d$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+Put $m=|X|$. Let $A$ consist of the centres of degree greater than $T$,
+which we call large. If $I$ is the number of edges between $A$ and $X$,
+then $|A|\le I/T$. Applying~\eqref{eq:sparse} to $J[A\cup X]$ gives
+\[
+ 2I<D(m+|A|)\le D(m+I/T).
+\]
+Since $T\ge D$, it follows that $I<Dm$ and $|A|\le Dm/T$.
+
+Let $J_X$ be the graph on $X$ obtained from $J[X]$ by making the
+neighbourhood of every centre outside $A$ a clique. By~\eqref{eq:torso},
+$\av(J_X)\le TD/2$. Call a terminal \emph{good} if it has at most $4D$
+neighbours in $A$ and degree at most $4DT$ in $J_X$. At most $m/4$
+terminals violate the first condition, and at most $m/8$ violate the
+second. In particular at least $m/2$ terminals are good.
+
+Write $A_x=N_J(x)\cap A$ for each good terminal $x$. If $A_x$ is empty
+for some such $x$, then $|W(\{x\})|\le 1+4DT<d$. We may therefore
+assume that every good terminal has a large neighbour. Form a graph $J_A$ on $A$ by making each $A_x$
+a clique. For every nonempty $A'\subseteq A$, apply~\eqref{eq:torso}
+with $P=A'$, with $B$ the good terminals, and with $q=4D$. The graph
+so obtained is exactly $J_A[A']$, since the centres are independent.
+Hence
+\[
+ \av(J_A[A'])\le 2D^2.
+\]
+Successively removing a vertex of minimum degree gives an ordering of
+$A$ in which each vertex has at most $2D^2$ later neighbours.
+
+Assign every good terminal $x$ to the first member of $A_x$ in this
+ordering. Some centre is assigned at least
+$m/(2|A|)\ge T/(2D)=4L$ terminals. Take any $L$ of them for $S$.
+Every large centre adjacent to $S$ is either the chosen centre or one
+of its later neighbours in $J_A$. Counting the vertices of $S$ and
+their neighbours in $J_X$ first, we obtain
+\[
+ |W(S)|\le L(1+4DT)+(2D^2+1)d\le(2D^2+2)d .
+ \qedhere
+\]
+\end{proof}
+
+\subsection{Separations of small order}
+
+\begin{lemma}[Small separation]\label{lem:separation}
+Let $H$ be a connected graph and let $b\ge |V(H)|$ be an integer such
+that every $H$-minor-free graph has treewidth less than $b$. If $G$
+contains an $H$-model and has treewidth less than an integer $w\ge1$,
+there are disjoint sets $U,Z\subseteq V(G)$ satisfying \eqref{eq:pair}
+with $|Z|\le C_2 b^{14}\log(w+1)$ for an absolute constant $C_2$.
+The set $U$ may be empty.
+\end{lemma}
+
+\begin{proof}
+Set
+\begin{equation}\label{eq:params}
+ D=12b,\qquad L=16bD^2,\qquad T=8DL,\qquad d=16DTL.
+\end{equation}
+With $C_0$ as in Lemma~\ref{lem:dense}, let
+\begin{align}
+ s&=C_0 b^6\log(12w+1),\notag\\
+ K&=\max\bigl\{(d+1)(3s+2|E(H)|),\ (2D^2+2)d\bigr\}.
+ \label{eq:budget}
+\end{align}
+Since $d=O(b^8)$ and $|E(H)|\le b^2$, we have
+$K=O(b^{14}\log(w+1))$. We show that there is a pair $U,Z$ satisfying
+\eqref{eq:pair} with $|Z|\le K$.
+
+Suppose no such pair exists. Choose $X\subseteq V(G)$ of minimum
+cardinality subject to
+\begin{equation}\label{eq:core}
+ \text{each component $C$ of $G-X$ is $H$-minor-free and }
+ |N_G(C)|\le d.
+\end{equation}
+Here $N_G(C)$ abbreviates $N_G(V(C))$. The choice $V(G)$ is feasible,
+and $X$ is nonempty by connectedness of $H$. Contract each component
+of $G-X$ to a single vertex to form $J$, keeping the edges within $X$.
+As in Section~\ref{sec:stars}, the vertices of $X$ are terminals and the
+contracted components are independent centres of degree at most $d$.
+
+\smallskip
+\noindent\emph{Sparsity of the contractions.}
+We show that $J$ satisfies~\eqref{eq:sparse}. Suppose some subgraph of a
+star contraction of $J$ has average degree at least $D$. This subgraph
+is a minor of $G$, so it has a tree decomposition of bag size at most
+$w$. By Lemma~\ref{lem:density} it has a subgraph on at most $12w$
+vertices of average degree at least $D/2=6b$. Lemma~\ref{lem:dense}
+gives a further subgraph of treewidth at least $b$ on at most $s$
+vertices. By the hypothesis on $b$, it contains an $H$-model.
+
+To lift the model through the star contraction, retain a spanning tree
+of each branch set and one edge for each edge of $H$. These use at most
+$s-h+|E(H)|$ edges in all. For each retained edge choose one edge of
+$J$ projecting to it. For each vertex of the model take the centre
+of the star contracted to that vertex and just those leaves that are
+ends of chosen edges, or the vertex itself if it was not contracted. These sets are disjoint
+and connected, and the chosen edges join them as required. Thus $J$
+contains an $H$-model on at most
+\[
+ s+2(s-h+|E(H)|)\le 3s+2|E(H)|
+\]
+vertices. In particular, the number of leaves in an entire contracted
+star does not enter the bound.
+
+Take $U$ to be the union of the components of $G-X$ whose centres occur
+in this model, and let $Z$ consist of the terminals of the model together
+with $N_G(U)$. Expanding the centres gives a model in $G[U\cup Z]$,
+whereas $G[U]$ is $H$-minor-free by~\eqref{eq:core} and connectedness of
+$H$. Each centre contributes at most $d$ neighbours, so
+$|Z|\le(d+1)(3s+2|E(H)|)\le K$. This contradicts our assumption and
+proves~\eqref{eq:sparse}.
+
+\smallskip
+\noindent\emph{The exchange.}
+Apply Lemma~\ref{lem:neighbours}. In its first case put $S=\{x\}$; in
+its second case use the set $S$ given there. Write $W=W(S)$ and let $U$
+be the union of the components of $G-X$ adjacent to $S$. By definition,
+\begin{equation}\label{eq:separator}
+ S\subseteq W\subseteq X,\qquad N_G(U)\subseteq W,\qquad
+ N_G(U\cup S)\subseteq W\setminus S .
+\end{equation}
+See Figure~\ref{fig:exchange}. Again $G[U]$ is $H$-minor-free. Since
+$|W|\le K$, the graph $F=G[U\cup W]$ must also be $H$-minor-free:
+otherwise $U,W$ would be the forbidden pair.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+ group/.style={draw,rounded corners=2pt,fill=white,minimum width=1.8cm,
+ minimum height=.64cm,inner sep=3pt,font=\small},
+ edge/.style={line width=.55pt,draw=black!85}]
+ \fill[black!6,rounded corners=6pt] (-1.35,-1.25) rectangle (4.55,1.25);
+ \node[group] (u) at (0,.68) {$U$};
+ \node[group] (s) at (0,-.68) {$S$};
+ \node[group] (w) at (3.27,0) {$W\setminus S$};
+ \node[group] (r) at (6.88,.68) {$V(G)\setminus(X\cup U)$};
+ \node[group] (x) at (6.88,-.68) {$X\setminus W$};
+ \draw[edge] (u)--(s) (u)--(w) (s)--(w) (w)--(r) (w)--(x) (r)--(x);
+\end{tikzpicture}
+\caption{The five vertex classes in the exchange. A line denotes a
+possible adjacency between classes. The shaded region induces $F$.
+All edges leaving $F$ have an end in $W\setminus S$.}
+\label{fig:exchange}
+\end{figure}
+
+We shall replace $S$ by a set $Y\subseteq V(F)$ such that
+\begin{equation}\label{eq:replacement}
+ |Y|<|S|,\qquad
+ |V(B)\cap W|\le d-|Y|
+ \quad\text{for every component $B$ of $F-Y$.}
+\end{equation}
+When $S=\{x\}$ one may take $Y=\varnothing$ since $|W|<d$. In the
+other case $|S|=L$ and $\tw(F)<b$. Apply Lemma~\ref{lem:marked} to
+$F,W$ with $q=d/2$, an integer by~\eqref{eq:params}. The resulting set
+$Y$ satisfies
+\[
+ |Y|\le\frac{2b|W|}{d}\le (4D^2+4)b<L<d/2 .
+\]
+Each component of $F-Y$ contains fewer than $d/2$ vertices of $W$,
+so~\eqref{eq:replacement} holds.
+
+Put $X'=(X\setminus S)\cup Y$. Each component of $G-X$ not included
+in $U$ remains a component of $G-X'$: it is disjoint from $Y$, has no
+neighbour in $S$, and has no edge to $U$. Its boundary is unchanged.
+Every other component $C'$ of $G-X'$ lies in $U\cup S$ and is therefore
+$H$-minor-free. Let $B$ be the component of $F-Y$ containing $C'$.
+By~\eqref{eq:separator}, each neighbour of $C'$ in $X'\setminus Y$
+lies in $W\setminus Y$; the edge witnessing this adjacency also puts
+that neighbour in $B$. Consequently
+\[
+ |N_G(C')|\le |V(B)\cap W|+|Y|\le d .
+\]
+Thus $X'$ satisfies~\eqref{eq:core}, although
+$|X'|\le |X|-|S|+|Y|<|X|$. This contradiction proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:width}]
+We induct on $\nu_H(G)$. If it is zero, then $\tau_H(G)=0$.
+Otherwise let $U,Z$ be as in Lemma~\ref{lem:separation} and put
+$G'=G-(U\cup Z)$. A model in $G[U\cup Z]$ is disjoint from any
+packing in $G'$, so $\nu_H(G')\le\nu_H(G)-1$. In $G-Z$, the set
+$U$ is a union of components and $G[U]$ is $H$-minor-free.
+Since $H$ is connected, $\tau_H(G)\le |Z|+\tau_H(G')$.
+Apply induction to $G'$, which inherits the bound $w$ on bag size,
+and use $|Z|\le C_2 b^{14}\log(w+1)$.
+\end{proof}
+
+\section{The planar pattern bound}\label{sec:final}
+
+Write $Q_g$ for the $g$-by-$g$ grid. We use two facts about grids.
+First, every simple planar graph on $p$ vertices is a minor of $Q_{2p}$
+by Robertson, Seymour and Thomas~\cite[(1.3) and (1.4)]{RST};
+the case $p=1$ is immediate. Second, by the polynomial excluded-grid
+theorem of Chekuri and Chuzhoy~\cite{CCgrid}, in the quantitative form
+of Chuzhoy and Tan~\cite[Theorem~1.1]{CT}, there is an integer-valued
+function $\gamma$ such that, for $g\ge2$,
+\begin{equation}\label{eq:grid}
+ \tw(G)\ge \gamma(g)\ \Longrightarrow\ Q_g\text{ is a minor of }G,
+ \qquad g^2\le \gamma(g)\le C_3 g^9\log^{c_3}(g+1)
+\end{equation}
+for absolute constants $C_3,c_3>0$. We have increased the threshold
+if necessary to ensure $\gamma(g)\ge g^2$.
+
+We also use Alon's piercing theorem~\cite[Theorem~1.2]{Alon}. For a
+graph $F$ of treewidth less than $b$ it gives
+\begin{equation}\label{eq:alon}
+ \tau_H(F)\le 2bh^2\nu_H(F).
+\end{equation}
+Indeed, apply the theorem to the family of subgraphs induced by the
+supports of all $H$-models in $F$. Each is a union of $h$ connected
+branch sets, possibly with further edges, so has at most $h$ components.
+The packing and covering numbers of this family are precisely $\nu_H(F)$
+and $\tau_H(F)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Assume $k=\nu_H(G)\ge1$, the case $k=0$ being immediate. The disjoint
+union of $k+1$ copies of $H$ is planar and is not a minor of $G$:
+a model of this union would give $k+1$ disjoint $H$-models. Hence
+\[
+ \tw(G)<w:=\gamma\bigl(2(k+1)h\bigr).
+\]
+In particular, $\log(w+1)=O(\log(k+1)+\log(h+1))$.
+
+To cover a possibly disconnected pattern, first cover the connected
+graph $Q=Q_{2h}$. Since $H$ is a minor of $Q$, each $Q$-model contains
+an $H$-model on a subset of its support. Thus $\nu_Q(G)\le k$.
+Every $Q$-minor-free graph has treewidth less than $b:=\gamma(2h)$, and
+$b\ge |V(Q)|$. Proposition~\ref{prop:width} gives a set $Z$ meeting
+all $Q$-models with
+\[
+ |Z|\le C_2 b^{14} k\log(w+1).
+\]
+The graph $G-Z$ has treewidth less than $b$ and $\nu_H(G-Z)\le k$.
+Thus~\eqref{eq:alon} covers the remaining models with at most
+$2bh^2 k$ more vertices. By~\eqref{eq:grid},
+\begin{align*}
+ \tau_H(G)
+ &\le C_2 b^{14} k\log(w+1)+2bh^2k\\
+ &= O\!\left(h^{126}\log^{14c_3+1}(h+1)\,k\log(k+1)\right).
+\end{align*}
+Here we used $\log(k+1)+\log(h+1)\le 2\log(k+1)\log(h+1)$
+for $h,k\ge1$. Since $c_3$ is absolute, $\log^{14c_3+1}(h+1)=O(h)$.
+In particular, $a=127$ suffices.
+\end{proof}
+
+\section*{Formalization}
+The companion Lean~4.37.0 development uses the Lean standard library.
+The declaration \texttt{ErdosPosa.Paper.cover\_bound} states
+Theorem~\ref{thm:main} with exponent $127$ and the floor of the binary
+logarithm. Its hypotheses include the grid universality result of
+Robertson, Seymour and Thomas~\cite[(1.3) and (1.4)]{RST}, the ninth-power
+excluded-grid bound of Chuzhoy and Tan~\cite[Theorem~1.1]{CT}, and
+Alon's subgraph-piercing theorem~\cite[Theorem~1.2]{Alon}.
+
+\begin{thebibliography}{9}
+\bibitem{Wheel}
+P.~Aboulker, S.~Fiorini, T.~Huynh, G.~Joret, J.-F.~Raymond and I.~Sau,
+\mbib{10.1137/17M1153169}{A tight \EP{} function for wheel minors},
+SIAM J. Discrete Math. \textbf{32} (2018), no.~3, 2302--2312.
+
+\bibitem{Alon}
+N.~Alon,
+\mbib{10.1016/S0012-365X(02)00427-2}{Covering a hypergraph of subgraphs},
+Discrete Math. \textbf{257} (2002), 249--254.
+
+\bibitem{CHJR}
+W.~Cames van Batenburg, T.~Huynh, G.~Joret and J.-F.~Raymond,
+\mbib{10.19086/aic.10807}{A tight \EP{} function for planar minors},
+Adv. Combin. (2019), Paper No.~2.
+
+\bibitem{CCdecomp}
+C.~Chekuri and J.~Chuzhoy,
+\mbib{10.1145/2488608.2488645}{Large-treewidth graph decompositions and applications},
+in \emph{Proceedings of the 45th Annual ACM Symposium on Theory of
+Computing}, ACM, New York, 2013, 291--300.
+
+\bibitem{CCgrid}
+C.~Chekuri and J.~Chuzhoy,
+\mbib{10.1145/2820609}{Polynomial bounds for the grid-minor theorem},
+J. ACM \textbf{63} (2016), no.~5, Art.~40.
+
+\bibitem{CT}
+J.~Chuzhoy and Z.~Tan,
+\mbib{10.1016/j.jctb.2020.09.010}{Towards tight(er) bounds for the Excluded Grid Theorem},
+J. Combin. Theory Ser.~B \textbf{146} (2021), 219--265.
+
+\bibitem{EP}
+P.~Erd\H{o}s and L.~P\'osa,
+\mbib{10.4153/CJM-1965-035-8}{On independent circuits contained in a graph},
+Canad. J. Math. \textbf{17} (1965), 347--352.
+
+\bibitem{Montgomery}
+R.~Montgomery,
+\mbib{10.1112/jlms/jdu063}{Logarithmically small minors and topological minors},
+J. Lond. Math. Soc. (2) \textbf{91} (2015), 71--88.
+
+\bibitem{RST}
+N.~Robertson, P.~D.~Seymour and R.~Thomas,
+\mbib{10.1006/jctb.1994.1073}{Quickly excluding a planar graph},
+J. Combin. Theory Ser.~B \textbf{62} (1994), 323--348.
+\end{thebibliography}
+
+\end{document}

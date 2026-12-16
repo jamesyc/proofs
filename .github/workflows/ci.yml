@@ -34,6 +34,7 @@ jobs:
           - project: Spiro
             mathlib-cache-targets: Challenge Solution
           - project: PivotGray
+          - project: ErdosPosa
     defaults:
       run:
         shell: bash

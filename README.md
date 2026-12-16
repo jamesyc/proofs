@@ -4,6 +4,7 @@ This repository is a collection of mathematical proofs.
 
 - [The sharp upper bound for signed trees](Spiro/README.md) (Lean 4.37.0)
 - [Pivot Gray codes for spanning trees](PivotGray/README.md) (Lean 4.37.0)
+- [Polynomial dependence in the Erdős–Pósa theorem for planar minors](ErdosPosa/README.md) (Lean 4.37.0)
 
 ## Checking proofs
 

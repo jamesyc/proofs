@@ -1,0 +1,14 @@
+name = "erdosPosa"
+version = "0.1.0"
+defaultTargets = ["ErdosPosa", "Solution"]
+
+[[lean_lib]]
+name = "ErdosPosa"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+leanOptions = { warningAsError = true }

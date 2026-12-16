@@ -1,0 +1,6 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": ["ErdosPosa.Paper.cover_bound"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

@@ -1,0 +1,133 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+
+project:
+  name: Polynomial dependence in the Erdős–Pósa theorem for planar minors
+  description: >-
+    For a nonempty planar h-vertex pattern and a finite simple host graph,
+    exclusion of a packing of k+1 disjoint minor models implies a cover
+    of size at most C h^127 k log₂(k+1), with C absolute. The checked
+    theorem takes grid universality, the ninth-power excluded-grid bound,
+    and subgraph piercing as explicit hypotheses.
+  authors: [James Chang]
+  responsible_maintainers: [James Chang]
+  license: MIT
+
+classification:
+  arxiv: [math.CO]
+  msc2020: [05C83, 05C69, 05C75]
+
+sources:
+  - title: Polynomial dependence in the Erdős–Pósa theorem for planar minors
+    authors: [James Chang]
+    type: paper
+    location: ErdosPosa/erdos-posa.pdf
+    relationship: formalizes
+    note: >-
+      Theorem 1.1 in the revised manuscript.
+      The editable TeX source accompanies the PDF.
+  - title: A tight Erdős–Pósa function for planar minors
+    authors: [Wouter Cames van Batenburg, Tony Huynh, Gwenaël Joret, Jean-Florent Raymond]
+    type: paper
+    id: https://doi.org/10.19086/aic.10807
+    relationship: background
+    note: Establishes the packing-dependent logarithmic bound and asks whether its coefficient is polynomial in the pattern order.
+  - title: Quickly excluding a planar graph
+    authors: [Neil Robertson, Paul Seymour, Robin Thomas]
+    id: https://doi.org/10.1006/jctb.1994.1073
+    location: Statements (1.3)–(1.4)
+    relationship: background
+  - title: Towards tight(er) bounds for the Excluded Grid Theorem
+    authors: [Julia Chuzhoy, Zihan Tan]
+    id: https://doi.org/10.1016/j.jctb.2020.09.010
+    location: Theorem 1.1
+    relationship: background
+  - title: Covering a hypergraph of subgraphs
+    authors: [Noga Alon]
+    id: https://doi.org/10.1016/S0012-365X(02)00427-2
+    location: Theorem 1.2
+    relationship: background
+
+status:
+  scope: >-
+    The main result is existential and covers connected and disconnected
+    nonempty planar patterns, including the case k = 0. The three cited
+    literature results are explicit inputs, with positive coefficient B
+    and fixed natural exponent p for the excluded-grid estimate.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: ErdosPosa.Paper.cover_bound
+      file: ErdosPosa/Solution.lean
+      comparator_config: ErdosPosa/comparator.json
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies:
+        - statement: ErdosPosa.Paper.GridUniversality
+          source: Quickly excluding a planar graph
+        - statement: ErdosPosa.Paper.NinthExcludedGridBound
+          source: Towards tight(er) bounds for the Excluded Grid Theorem
+        - statement: ErdosPosa.Paper.AlonBound
+          source: Covering a hypergraph of subgraphs
+
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: Lean module port, standalone statement, CI integration, and verification
+  notes: >-
+    The development is adapted from the supplied Lean sources. The archive
+    does not record the production process for the original manuscript or
+    proof. The supplied Lean proofs use tactics including omega and simp.
+    The repository port preserves the mathematical argument.
+
+fidelity:
+  divergences: >-
+    Lean uses a finite enumerated region and a covering list. The pattern
+    lives on Fin h, and planarity is expressed as containment in some
+    square grid. The bounded grid uses side 2h+1. A bag-size bound w
+    corresponds to treewidth less than w. The dense-witness and exchange
+    estimates use an integer logarithm budget. The final bound uses the
+    floor of the binary logarithm.
+
+review:
+  status: machine-checked
+  notes: >-
+    The supplied checkpoint and the repository port both passed a fresh
+    Lean 4.37.0 build and axiom audit. The Challenge compiled with only
+    Lean's standard library. In a cold Ubuntu ARM64 build, the shared
+    Comparator script matched ErdosPosa.Paper.cover_bound against the
+    Challenge. Lean's standard kernel, con-ron in verified mode, and NanoDa
+    all accepted the proof.
+
+alignment:
+  namespace: ErdosPosa
+  statements:
+    - source: Theorem 1.1 and the explicit exponent in §5
+      lean: ErdosPosa.Paper.cover_bound
+      module: Solution
+      status: proved
+      note: >-
+        Applies ErdosPosa.erdos_posa_revised_paper_bound with the same
+        grid adjacency and fieldwise conversions between the two
+        tree-decomposition representations. Grid universality, excluded
+        grid, and subgraph piercing remain explicit hypotheses.
+    - source: Lemma 2.1, small dense witness
+      lean: ErdosPosa.small_dense_witness
+      module: ErdosPosa.DyadicClusters
+      status: proved
+      note: A sixth-power bound and failure of a decomposition with bags of size at most r.
+    - source: Lemma 3.2, density localization
+      lean: ErdosPosa.density_localization
+      module: ErdosPosa.Localization
+      status: proved
+    - source: Lemma 4.3, small separation
+      lean: ErdosPosa.checkpoint_retirement
+      module: ErdosPosa.ExchangeTheorem
+      status: proved
+      note: >-
+        The exchange takes the dense-witness estimate and a width bound
+        for pattern-minor-free regions as inputs. The revised theorem
+        supplies them for the square grid and uses
+        ErdosPosa.exchangeCoeff_degree_fourteen to bound the cost.
