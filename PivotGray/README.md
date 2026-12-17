@@ -1,5 +1,7 @@
 # Pivot Gray codes for spanning trees
 
+[Project page](https://jamesyc.github.io/proofs/pivot-gray-codes/) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25308006) · [Hexagon](https://hexagonmath.org/abs/2612.03113v1)
+
 Fix any root in a finite connected undirected graph and orient each spanning
 tree toward that root. The paper proves that all spanning trees can be listed
 exactly once so that each step changes the parent edge of exactly one vertex.

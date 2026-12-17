@@ -5,9 +5,11 @@ on:
     branches: [main]
     paths:
       - .github/workflows/pages.yml
-      - site/index.html
+      - site/**
       - ErdosPosa/site/index.html
       - ErdosPosa/erdos-posa.pdf
+      - PivotGray/site/index.html
+      - PivotGray/pivot-gray-codes.pdf
       - LICENSE
   workflow_dispatch:
 
@@ -29,9 +31,10 @@ jobs:
       - name: Assemble the static site
         run: |
           pages_dir="$RUNNER_TEMP/pages"
-          mkdir -p "$pages_dir/erdos-posa"
-          cp site/index.html LICENSE "$pages_dir/"
+          mkdir -p "$pages_dir/erdos-posa" "$pages_dir/pivot-gray-codes"
+          cp site/index.html site/paper.css LICENSE "$pages_dir/"
           cp ErdosPosa/site/index.html ErdosPosa/erdos-posa.pdf "$pages_dir/erdos-posa/"
+          cp PivotGray/site/index.html PivotGray/pivot-gray-codes.pdf "$pages_dir/pivot-gray-codes/"
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

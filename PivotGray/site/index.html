@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pivot Gray codes for spanning trees</title>
+  <meta name="description" content="A pivot Gray code for all spanning trees of a finite connected graph or multigraph, with the paper and its Lean 4 formalization.">
+  <meta name="citation_title" content="Pivot Gray codes for spanning trees">
+  <meta name="citation_author" content="Chang, James">
+  <meta name="citation_publication_date" content="2026/12/16">
+  <meta name="citation_doi" content="10.5281/zenodo.25308006">
+  <meta name="citation_pdf_url" content="https://jamesyc.github.io/proofs/pivot-gray-codes/pivot-gray-codes.pdf">
+  <link rel="canonical" href="https://jamesyc.github.io/proofs/pivot-gray-codes/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Pivot Gray codes for spanning trees">
+  <meta property="og:description" content="List the spanning trees of a connected graph by changing one parent edge at a time. Read the paper and explore the Lean proof.">
+  <meta property="og:url" content="https://jamesyc.github.io/proofs/pivot-gray-codes/">
+  <link rel="stylesheet" href="../paper.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ScholarlyArticle",
+      "headline": "Pivot Gray codes for spanning trees",
+      "author": { "@type": "Person", "name": "James Chang" },
+      "datePublished": "2026-12-16",
+      "inLanguage": "en",
+      "identifier": { "@type": "PropertyValue", "propertyID": "DOI", "value": "10.5281/zenodo.25308006" },
+      "sameAs": [
+        "https://doi.org/10.5281/zenodo.25308006",
+        "https://hexagonmath.org/abs/2612.03113v1"
+      ],
+      "url": "https://jamesyc.github.io/proofs/pivot-gray-codes/",
+      "encoding": {
+        "@type": "MediaObject",
+        "encodingFormat": "application/pdf",
+        "contentUrl": "https://jamesyc.github.io/proofs/pivot-gray-codes/pivot-gray-codes.pdf"
+      }
+    }
+  </script>
+  <style>
+    .example {
+      width: 100%;
+      max-width: 32rem;
+      padding: clamp(1rem, 3vw, 1.65rem);
+      color: #fcfcff;
+      background: #191a37;
+      border: 1px solid #262746;
+      border-radius: .65rem;
+    }
+    .example canvas { display: block; width: 100%; height: auto; margin-block: .65rem; }
+    .example figcaption { color: #c6c8e0; font-size: .875rem; }
+    .example strong { display: block; color: #fcfcff; margin-bottom: .35rem; }
+    .example code { color: #eeedf9; font-family: var(--mono); }
+  </style>
+</head>
+<body>
+  <header class="frame header">
+    <a class="wordmark" href="../">Proofs</a>
+    <nav aria-label="On this page">
+      <a href="#abstract">Abstract</a>
+      <a href="#lean">Lean formalization</a>
+    </nav>
+  </header>
+
+  <main class="frame">
+    <section class="hero" aria-labelledby="paper-title">
+      <div>
+        <p class="byline"><strong>James Chang</strong> <time datetime="2026-12-16">December 16, 2026</time></p>
+        <h1 id="paper-title">Pivot Gray codes for spanning trees</h1>
+        <div class="actions">
+          <a class="action action-primary" href="pivot-gray-codes.pdf" type="application/pdf">Read the PDF</a>
+          <a class="action action-secondary" href="https://doi.org/10.5281/zenodo.25308006">Zenodo DOI</a>
+          <a class="action action-secondary" href="https://hexagonmath.org/abs/2612.03113v1">Hexagon</a>
+        </div>
+      </div>
+
+      <figure class="example">
+        <canvas width="600" height="140" role="img" aria-label="The three spanning trees of a triangle rooted at vertex 0. Solid edges belong to the current tree."></canvas>
+        <figcaption>
+          <strong>A triangle rooted at 0</strong>
+          <code>(0, 1) → (0, 0) → (2, 0)</code><br>
+          Each pair gives the parents of vertices 1 and 2.
+        </figcaption>
+      </figure>
+    </section>
+
+    <div class="details">
+      <section class="abstract" aria-labelledby="abstract">
+        <h2 id="abstract">Abstract</h2>
+        <p>
+          For any fixed root of a finite connected undirected graph, we prove that the spanning
+          trees can be listed once each, with consecutive trees differing only in the parent
+          edge of one vertex. The two exchanged edges share that vertex, so the listing is a
+          pivot Gray code. This answers a question of Bonamy, Hoffmann, Legrand-Duchesne and
+          Rote. The result also holds for multigraphs with distinguishable parallel edges.
+        </p>
+        <p>
+          We reduce the problem to listing valid parent assignments on a bidirected path with
+          two exits and arbitrary additional arcs, with the start and end of the listing
+          prescribed. Fixing the parent choices outside a shorter path divides the assignments
+          into rows. Some rows cannot be traversed between the prescribed ends. We set aside
+          part of each such row and use a separate ordering to find where to insert those states
+          as a detour.
+        </p>
+      </section>
+
+      <section class="lean" aria-labelledby="lean">
+        <h2 id="lean">Lean formalization</h2>
+        <p>
+          Lean 4.37.0 checks the fixed-root and undirected listings for simple graphs and
+          multigraphs, plus the prescribed-endpoint line theorem. The proof uses Lean’s
+          standard library.
+        </p>
+        <p>Run <code>lake build</code> from <code>PivotGray</code> to check the proof locally.</p>
+        <ul class="resources">
+          <li><a href="https://github.com/jamesyc/proofs/tree/bb8bc80b4766320822216a3e4e48522676612a90/PivotGray">Browse Lean sources</a></li>
+          <li><a href="https://github.com/jamesyc/proofs/blob/bb8bc80b4766320822216a3e4e48522676612a90/PivotGray/Challenge.lean">Read the independent Challenge</a></li>
+          <li><a href="https://github.com/jamesyc/proofs/blob/bb8bc80b4766320822216a3e4e48522676612a90/PivotGray/Pivot.lean">Read the checked theorem statements</a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="frame footer">
+    <a href="https://github.com/jamesyc/proofs">Proofs on GitHub</a>
+    <a href="https://doi.org/10.5281/zenodo.25308006">DOI 10.5281/zenodo.25308006</a>
+  </footer>
+
+  <script>
+    const canvas = document.querySelector(".example canvas");
+    const context = canvas.getContext("2d");
+    if (context) {
+      const vertices = [[0, 24], [-55, 114], [55, 114]];
+      const parentPairs = [[0, 1], [0, 0], [2, 0]];
+
+      function drawEdges(edges, color, width, dash) {
+        context.beginPath();
+        context.strokeStyle = color;
+        context.lineWidth = width;
+        context.setLineDash(dash);
+        for (const [from, to] of edges) {
+          context.moveTo(...vertices[from]);
+          context.lineTo(...vertices[to]);
+        }
+        context.stroke();
+        context.setLineDash([]);
+      }
+
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      for (const [index, parents] of parentPairs.entries()) {
+        context.save();
+        context.translate(100 + index * 200, 0);
+        drawEdges([[0, 1], [1, 2], [2, 0]], "#8387ac", 2, [5, 5]);
+        drawEdges(parents.map((parent, child) => [child + 1, parent]), "#c5baff", 5, []);
+        for (const [vertex, [x, y]] of vertices.entries()) {
+          context.beginPath();
+          context.arc(x, y, 15, 0, Math.PI * 2);
+          context.fillStyle = vertex === 0 ? "#f6d5a6" : "#eeedf9";
+          context.fill();
+          context.fillStyle = "#191a37";
+          context.font = "600 18px system-ui";
+          context.fillText(vertex, x, y + 1);
+        }
+        context.restore();
+      }
+      context.fillStyle = "#c6c8e0";
+      context.font = "28px system-ui";
+      for (const x of [200, 400]) context.fillText("→", x, 75);
+    }
+  </script>
+</body>
+</html>
