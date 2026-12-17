@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Polynomial dependence in the Erdős–Pósa theorem for planar minors</title>
+  <meta name="description" content="James Chang’s paper on polynomial dependence in the Erdős–Pósa theorem for planar graph minors, with the PDF and companion Lean formalization.">
+  <meta name="citation_title" content="Polynomial dependence in the Erdős–Pósa theorem for planar minors">
+  <meta name="citation_author" content="Chang, James">
+  <meta name="citation_publication_date" content="2026/12/16">
+  <meta name="citation_doi" content="10.5281/zenodo.25309237">
+  <!-- These addresses assume GitHub Pages at the repository's default domain. -->
+  <meta name="citation_pdf_url" content="https://jamesyc.github.io/proofs/erdos-posa/erdos-posa.pdf">
+  <link rel="canonical" href="https://jamesyc.github.io/proofs/erdos-posa/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Polynomial dependence in the Erdős–Pósa theorem for planar minors">
+  <meta property="og:description" content="Read the preprint and explore its Lean formalization.">
+  <meta property="og:url" content="https://jamesyc.github.io/proofs/erdos-posa/">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ScholarlyArticle",
+      "headline": "Polynomial dependence in the Erdős–Pósa theorem for planar minors",
+      "author": { "@type": "Person", "name": "James Chang" },
+      "datePublished": "2026-12-16",
+      "inLanguage": "en",
+      "identifier": { "@type": "PropertyValue", "propertyID": "DOI", "value": "10.5281/zenodo.25309237" },
+      "sameAs": "https://doi.org/10.5281/zenodo.25309237",
+      "url": "https://jamesyc.github.io/proofs/erdos-posa/",
+      "encoding": {
+        "@type": "MediaObject",
+        "encodingFormat": "application/pdf",
+        "contentUrl": "https://jamesyc.github.io/proofs/erdos-posa/erdos-posa.pdf"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f6f3;
+      --ink: #17182c;
+      --muted: #4f5465;
+      --line: #d7d8df;
+      --accent: #4140a2;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: ui-monospace, "SF Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 1rem/1.6 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-underline-offset: .2em; }
+    a:hover { text-decoration-thickness: .13em; }
+    a:focus-visible { outline: 3px solid #6263c9; outline-offset: 5px; }
+    h1, h2, p, figure { margin: 0; }
+    [id] { scroll-margin-top: 1.5rem; }
+
+    .frame { width: min(100% - clamp(2rem, 9vw, 8rem), 75rem); margin-inline: auto; }
+
+    .header, .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .5rem 1.25rem;
+    }
+
+    .header { padding-block: 1.05rem; border-bottom: 1px solid var(--line); }
+    .header a { color: var(--ink); text-decoration: none; }
+    .header a:hover { text-decoration: underline; }
+    .wordmark { font: 700 1.125rem/1.4 var(--mono); letter-spacing: -.07em; }
+    .header nav { display: flex; gap: clamp(1rem, 4vw, 2.25rem); font-size: .875rem; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(2rem, 5vw, 5rem);
+      padding-block: clamp(2.5rem, 6vw, 5rem);
+    }
+
+    .byline { display: flex; flex-wrap: wrap; gap: .25rem .8rem; color: var(--muted); font-size: .9375rem; }
+    .byline strong { color: var(--ink); font-weight: 650; }
+
+    h1 {
+      margin-top: 1rem;
+      font: 500 clamp(2.65rem, 4.7vw, 4.55rem)/1.04 var(--serif);
+      letter-spacing: -.055em;
+      text-wrap: pretty;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.75rem; }
+    .action {
+      display: inline-flex;
+      align-items: center;
+      min-height: 3rem;
+      padding: .6rem 1rem;
+      border: 1px solid var(--ink);
+      border-radius: .3rem;
+      color: var(--ink);
+      font-size: .9375rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .action-primary { color: white; background: var(--ink); }
+    .action-primary:hover { background: var(--accent); border-color: var(--accent); }
+    .action-secondary:hover { background: #eae9fb; }
+
+    .bound-panel {
+      min-width: 0;
+      overflow: hidden;
+      color: #fcfcff;
+      background: #191a37;
+      border: 1px solid #262746;
+      border-radius: .65rem;
+    }
+
+    .graphic {
+      padding: clamp(.75rem, 2vw, 1.5rem) clamp(.8rem, 2vw, 1.75rem) 1rem;
+      border-bottom: 1px solid #383a57;
+    }
+    .graphic canvas { display: block; width: 100%; height: auto; }
+    .graphic figcaption { color: #c6c8e0; text-align: center; font-size: .875rem; }
+    .formula { padding: .95rem clamp(1rem, 2.4vw, 1.75rem) 1.1rem; }
+    .formula-label { color: #cecff1; font-size: .875rem; font-weight: 650; }
+    .formula-equation { margin-top: .2rem; font-size: clamp(1.16rem, 2.05vw, 1.75rem); }
+    .formula-note { color: #c6c8e0; margin-top: .35rem; font-size: .875rem; }
+
+    .details {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      align-items: start;
+      gap: clamp(2rem, 6vw, 5rem);
+      border-top: 1px solid var(--line);
+      padding-block: clamp(1.9rem, 4vw, 3rem) clamp(2.25rem, 6vw, 4rem);
+    }
+    h2 { font: 500 clamp(1.9rem, 3vw, 2.65rem)/1.1 var(--serif); letter-spacing: -.035em; }
+    .abstract p { font: 1.22rem/1.65 var(--serif); margin-top: .9rem; }
+    .lean { padding: 1.2rem clamp(1rem, 2.35vw, 1.65rem); background: #eeedf9; border: 1px solid #d9d8ec; border-radius: .5rem; }
+    .lean p { margin-top: .7rem; color: var(--muted); }
+    .lean code { font: .9rem/1.4 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+    .resources { margin: .9rem 0 0; padding: 0; list-style: none; }
+    .resources li { border-top: 1px solid #d8d7e9; }
+    .resources a { display: block; padding: .58rem 0; font-weight: 650; }
+
+    .footer { padding-block: 1.1rem 1.4rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
+    .footer a { overflow-wrap: anywhere; }
+
+    @media (max-width: 52rem) {
+      .hero, .details { grid-template-columns: minmax(0, 1fr); }
+      .hero { gap: 1.75rem; }
+      .bound-panel { width: 100%; max-width: 32rem; }
+      .graphic { padding-inline: clamp(.8rem, 6vw, 2.2rem); }
+      .formula-equation { font-size: clamp(1.15rem, 5vw, 1.75rem); }
+    }
+  </style>
+</head>
+<body>
+  <header class="frame header" id="top">
+    <a class="wordmark" href="#top">ErdosPosa</a>
+    <nav aria-label="On this page">
+      <a href="#abstract">Abstract</a>
+      <a href="#lean">Lean formalization</a>
+    </nav>
+  </header>
+
+  <main class="frame">
+    <section class="hero" aria-labelledby="paper-title">
+      <div>
+        <p class="byline"><strong>James Chang</strong> <time datetime="2026-12-16">December 16, 2026</time></p>
+        <h1 id="paper-title">Polynomial dependence in the Erdős–Pósa theorem for planar minors</h1>
+        <div class="actions">
+          <a class="action action-primary" href="erdos-posa.pdf" type="application/pdf">Read the PDF</a>
+          <a class="action action-secondary" href="https://doi.org/10.5281/zenodo.25309237">Zenodo DOI</a>
+        </div>
+      </div>
+
+      <div class="bound-panel">
+        <figure class="graphic">
+          <canvas width="840" height="410" role="img" aria-label="A grid graph with three vertex-disjoint cycles highlighted."></canvas>
+          <figcaption>Three vertex-disjoint cycles</figcaption>
+        </figure>
+        <div class="formula">
+          <p class="formula-label">Covering bound for a planar pattern</p>
+          <div class="formula-equation">
+            <math aria-label="Tau sub H of G is at most C times h to the 127th power times k times log base 2 of k plus 1.">
+              <mrow>
+                <msub><mi>τ</mi><mi>H</mi></msub><mo>(</mo><mi>G</mi><mo>)</mo><mo>≤</mo>
+                <mi>C</mi><msup><mi>h</mi><mn>127</mn></msup><mi>k</mi>
+                <msub><mi>log</mi><mn>2</mn></msub><mo>(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo>)</mo>
+              </mrow>
+            </math>
+          </div>
+          <p class="formula-note"><i>h</i> counts pattern vertices. <i>k</i> is the maximum packing size.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="details">
+      <section class="abstract" aria-labelledby="abstract">
+        <h2 id="abstract">Abstract</h2>
+        <p>
+          Let <i>H</i> be a nonempty planar graph on <i>h</i> vertices, and let <i>k</i> be the
+          maximum number of pairwise vertex-disjoint <i>H</i>-minor models in a graph <i>G</i>.
+          We prove that <i>h</i><sup><i>O</i>(1)</sup> <i>k</i> log(<i>k</i>+1) vertices suffice to meet every
+          <i>H</i>-model in <i>G</i>, answering a question of Cames van Batenburg, Huynh,
+          Joret and Raymond.
+        </p>
+        <p>
+          If <i>H</i> is connected and <i>k</i>&gt;0, we find a separation of order
+          <i>h</i><sup><i>O</i>(1)</sup> log(tw(<i>G</i>)+2) such that one side contains an <i>H</i>-model
+          but its interior does not. We also show that an <i>n</i>-vertex graph of average
+          degree at least 6<i>r</i> has a subgraph of treewidth at least <i>r</i> on
+          <i>O</i>(<i>r</i><sup>6</sup> log(<i>n</i>+1)) vertices, for every integer <i>r</i>≥1.
+        </p>
+      </section>
+
+      <section class="lean" aria-labelledby="lean">
+        <h2 id="lean">Lean formalization</h2>
+        <p><code>ErdosPosa.Paper.cover_bound</code> checks Theorem 1.1 with exponent 127 and the floor of the binary logarithm.</p>
+        <p>It takes grid universality, the ninth-power excluded-grid bound, and subgraph piercing as explicit hypotheses.</p>
+        <ul class="resources">
+          <li><a href="https://github.com/jamesyc/proofs/tree/11576df5df28a59f1a07a05b228708f9225f4920/ErdosPosa">Browse Lean sources</a></li>
+          <li><a href="https://github.com/jamesyc/proofs/blob/11576df5df28a59f1a07a05b228708f9225f4920/ErdosPosa/Challenge.lean#L145">Read the Challenge statement</a></li>
+          <li><a href="https://github.com/jamesyc/proofs/blob/11576df5df28a59f1a07a05b228708f9225f4920/ErdosPosa/Solution.lean#L70">Read the checked solution</a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="frame footer">
+    <span>James Chang</span>
+    <a href="https://doi.org/10.5281/zenodo.25309237">DOI 10.5281/zenodo.25309237</a>
+  </footer>
+
+  <script>
+    const canvas = document.querySelector(".graphic canvas");
+    const context = canvas.getContext("2d");
+    if (context) {
+      const columns = 7;
+      const rows = 4;
+      const pitch = 105;
+      const left = (canvas.width - (columns - 1) * pitch) / 2;
+      const top = (canvas.height - (rows - 1) * pitch) / 2;
+      const cycles = [[0, 0], [1, 3], [2, 5]];
+      const inCycle = (row, column) => cycles.some(([r, c]) =>
+        row >= r && row <= r + 1 && column >= c && column <= c + 1
+      );
+
+      context.strokeStyle = "#4a4c73";
+      context.lineWidth = 2;
+      context.beginPath();
+      for (let row = 0; row < rows; row++) {
+        context.moveTo(left, top + row * pitch);
+        context.lineTo(left + (columns - 1) * pitch, top + row * pitch);
+      }
+      for (let column = 0; column < columns; column++) {
+        context.moveTo(left + column * pitch, top);
+        context.lineTo(left + column * pitch, top + (rows - 1) * pitch);
+      }
+      context.stroke();
+
+      context.strokeStyle = "#b5abff";
+      context.fillStyle = "#3a376b";
+      context.lineWidth = 5;
+      context.lineJoin = "round";
+      for (const [row, column] of cycles) {
+        const x = left + column * pitch;
+        const y = top + row * pitch;
+        context.fillRect(x, y, pitch, pitch);
+        context.strokeRect(x, y, pitch, pitch);
+      }
+
+      for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < columns; column++) {
+          const highlighted = inCycle(row, column);
+          context.fillStyle = highlighted ? "#e3ddff" : "#9b9cbe";
+          context.beginPath();
+          context.arc(left + column * pitch, top + row * pitch, highlighted ? 9 : 5, 0, Math.PI * 2);
+          context.fill();
+        }
+      }
+    }
+  </script>
+</body>
+</html>
