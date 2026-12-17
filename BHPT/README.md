@@ -1,6 +1,6 @@
 # Exact tree packings in complete graphs
 
-James Chang · [Manuscript PDF](exact-tree-packings.pdf) · [TeX source](exact-tree-packings.tex)
+James Chang · [Manuscript PDF](exact-tree-packings.pdf) · [TeX source](exact-tree-packings.tex) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25312605)
 
 ## The result
 
@@ -44,5 +44,21 @@ that tracks unused host edges and unused vertices for each guest
 separately. They then complete the packing by assigning the reserved
 leaves or routing the prescribed paths. Section 6 and the technical
 appendices give the estimates behind the cutoff.
+
+## Citation
+
+```bibtex
+@misc{chang2026exacttreepackings,
+  author       = {Chang, James},
+  title        = {Exact tree packings in complete graphs for sufficiently large size caps},
+  year         = {2026},
+  howpublished = {Zenodo},
+  note         = {Preprint, version 1},
+  doi          = {10.5281/zenodo.25312605},
+  url          = {https://doi.org/10.5281/zenodo.25312605}
+}
+```
+
+## Build
 
 Build the PDF with three runs of `pdflatex exact-tree-packings.tex`.
