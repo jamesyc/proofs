@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exact tree packings in complete graphs for sufficiently large size caps</title>
+  <meta name="description" content="James Chang’s preprint on the Böttcher–Hladký–Piguet–Taraz (BHPT) tree-packing conjecture, with Figure 1, a reader’s guide, and the Lean 4 formalization.">
+  <meta name="citation_title" content="Exact tree packings in complete graphs for sufficiently large size caps">
+  <meta name="citation_author" content="Chang, James">
+  <meta name="citation_publication_date" content="2026/12/17">
+  <meta name="citation_doi" content="10.5281/zenodo.25312605">
+  <meta name="citation_pdf_url" content="https://jamesyc.github.io/proofs/exact-tree-packings/exact-tree-packings.pdf">
+  <link rel="canonical" href="https://jamesyc.github.io/proofs/exact-tree-packings/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Exact tree packings in complete graphs for sufficiently large size caps">
+  <meta property="og:description" content="A large-order result for the BHPT tree-packing conjecture, with an explicit paper cutoff and a companion Lean formalization.">
+  <meta property="og:url" content="https://jamesyc.github.io/proofs/exact-tree-packings/">
+  <meta property="og:image" content="https://jamesyc.github.io/proofs/exact-tree-packings/figure-1.png">
+  <meta property="og:image:alt" content="Three cases of the structural reduction for exact tree packing">
+  <link rel="stylesheet" href="../paper.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ScholarlyArticle",
+      "headline": "Exact tree packings in complete graphs for sufficiently large size caps",
+      "author": {"@type": "Person", "name": "James Chang"},
+      "datePublished": "2026-12-17",
+      "sameAs": "https://doi.org/10.5281/zenodo.25312605",
+      "url": "https://jamesyc.github.io/proofs/exact-tree-packings/",
+      "encoding": {
+        "@type": "MediaObject",
+        "encodingFormat": "application/pdf",
+        "contentUrl": "https://jamesyc.github.io/proofs/exact-tree-packings/exact-tree-packings.pdf"
+      }
+    }
+  </script>
+  <style>
+    .proof-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .35rem; }
+    .proof-figure figcaption { margin-top: .65rem; color: var(--muted); font-size: .9rem; }
+    .reader-guide { margin-top: 1.75rem; }
+    .reader-guide ol { margin: .9rem 0 0; padding-left: 1.35rem; }
+    .reader-guide li + li { margin-top: .55rem; }
+    @media (max-width: 30rem) {
+      .header nav { gap: .9rem; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header frame">
+    <a class="wordmark" href="../">Proofs</a>
+    <nav aria-label="On this page">
+      <a href="#abstract">Abstract</a>
+      <a href="#reader-guide">Reader’s guide</a>
+      <a href="#lean">Lean formalization</a>
+    </nav>
+  </header>
+
+  <main class="frame">
+    <section class="hero" aria-labelledby="paper-title">
+      <div>
+        <p class="byline"><strong>James Chang</strong> <time datetime="2026-12-17">December 17, 2026</time></p>
+        <h1 id="paper-title">Exact tree packings in complete graphs for sufficiently large size caps</h1>
+        <div class="actions">
+          <a class="action action-primary" href="exact-tree-packings.pdf" type="application/pdf">Read the PDF</a>
+          <a class="action action-secondary" href="https://doi.org/10.5281/zenodo.25312605">Zenodo DOI</a>
+        </div>
+      </div>
+
+      <figure class="proof-figure">
+        <a href="exact-tree-packings.pdf#page=3">
+          <img src="figure-1.png" width="1302" height="726" alt="A stock inequality gives three cases for the original family: a small total core, many leaf parents, or many bare paths. Each case leads to a packing of the entire family.">
+        </a>
+        <figcaption><strong>Figure 1.</strong> Each applicable case packs the entire input family.</figcaption>
+      </figure>
+    </section>
+
+    <div class="details">
+      <div>
+        <section class="abstract" aria-labelledby="abstract">
+          <h2 id="abstract">Abstract</h2>
+          <p>
+            For <i>n</i> ≥ 10<sup>2498</sup>, every finite indexed family of trees with at most
+            <i>n</i> edges per tree and at most <i>n</i>(2<i>n</i> + 1) edges in total packs
+            edge-disjointly into <i>K</i><sub>2<i>n</i>+1</sub>. At equality the images partition
+            the host edges.
+          </p>
+          <p>
+            This is the large-order form of the Böttcher–Hladký–Piguet–Taraz
+            tree-packing conjecture. It allows the guest trees to vary in size and shape.
+            Ringel’s conjecture is the special case with 2<i>n</i> + 1 copies
+            of one <i>n</i>-edge tree.
+          </p>
+        </section>
+
+        <section class="reader-guide" aria-labelledby="reader-guide">
+          <h2 id="reader-guide">Reader’s guide</h2>
+          <ol>
+            <li><a href="exact-tree-packings.pdf#page=2">Section 2</a> derives the stock inequality behind Figure 1. It finds a small total nonleaf core, many distinct leaf parents, or many disjoint 17-edge paths whose vertices all have degree two.</li>
+            <li><a href="exact-tree-packings.pdf#page=16">Section 6</a> explains how the three constructions give the theorem for the original family and how the exact edge budget yields a decomposition.</li>
+            <li><a href="exact-tree-packings.pdf#page=230">Appendix Lower56</a> gives the quantitative estimates used for the paper’s explicit cutoff.</li>
+          </ol>
+        </section>
+      </div>
+
+      <section class="lean" aria-labelledby="lean">
+        <h2 id="lean">Lean formalization</h2>
+        <p>
+          The Lean 4.37.0 development proves unrestricted packing for every
+          <i>n</i> at or above <code>BHPT.explicitBHPTCutoff</code>, a separate
+          computable threshold given by the formal argument. The paper gives
+          its 10<sup>2498</sup> cutoff by a separate numerical analysis.
+        </p>
+        <ul class="resources">
+          <li><a href="https://github.com/jamesyc/proofs/blob/main/BHPT/BHPT/VerifiedBHPT.lean">Read the final theorems</a></li>
+          <li><a href="https://github.com/jamesyc/proofs/blob/main/BHPT/Challenge.lean">Read the independent Challenge</a></li>
+          <li><a href="https://github.com/jamesyc/proofs/blob/main/BHPT/Numeric-Cutoff.md">Read the Lean cutoff formula</a></li>
+          <li><a href="https://github.com/jamesyc/proofs/tree/main/BHPT">Browse the source and build instructions</a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="frame footer">
+    <a href="https://github.com/jamesyc/proofs">Proofs on GitHub</a>
+    <a href="https://doi.org/10.5281/zenodo.25312605">DOI 10.5281/zenodo.25312605</a>
+  </footer>
+</body>
+</html>

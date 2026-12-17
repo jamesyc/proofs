@@ -1,0 +1,21 @@
+name = "bhpt"
+version = "0.1.0"
+defaultTargets = ["Solution"]
+moreLeanArgs = ["--memory=4096"]
+
+[[lean_lib]]
+name = "BHPT"
+# Preserve the checkpoint's elaboration of exposed definitions with local helpers.
+leanOptions = [
+  ["warningAsError", true],
+  ["backward.privateInPublic", true],
+  ["backward.privateInPublic.warn", false],
+  ["backward.proofsInPublic", true],
+]
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+leanOptions = { warningAsError = true }

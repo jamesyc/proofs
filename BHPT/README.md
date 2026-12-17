@@ -1,6 +1,6 @@
 # Exact tree packings in complete graphs
 
-James Chang · [Manuscript PDF](exact-tree-packings.pdf) · [TeX source](exact-tree-packings.tex) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25312605)
+James Chang · [Project page](https://jamesyc.github.io/proofs/exact-tree-packings/) · [Manuscript PDF](exact-tree-packings.pdf) · [TeX source](exact-tree-packings.tex) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25312605)
 
 ## The result
 
@@ -44,6 +44,37 @@ that tracks unused host edges and unused vertices for each guest
 separately. They then complete the packing by assigning the reserved
 leaves or routing the prescribed paths. Section 6 and the technical
 appendices give the estimates behind the cutoff.
+
+## Lean formalization
+
+The [Lean 4.37.0 development](BHPT/VerifiedBHPT.lean) proves packing of the
+original unrestricted family for every $n$ at or above
+`BHPT.explicitBHPTCutoff`. Each embedding is injective and the image edges
+are pairwise disjoint across guests. The [formal cutoff](Numeric-Cutoff.md)
+is a computable natural number defined by the three branch requirements.
+The manuscript’s $10^{2498}$ bound comes from its separate quantitative
+analysis.
+
+| Declaration | Result |
+| --- | --- |
+| `BHPT.bhptAtExplicitCutoff` | Packing at the formal cutoff in guest-edge units. |
+| `BHPT.packOriginalAtExplicitHostOrder` | The same result in host-vertex units. |
+| `BHPT.largeOrderBHPT` | Existence of a single threshold for all families. |
+| `BHPT.Paper.decomposes` | A packing that fills the edge budget covers each host edge once. |
+
+The [Challenge](Challenge.lean) states the eventual packing and decomposition
+results using only Lean’s standard library. The [Solution](Solution.lean)
+exports the proof and CI compares the named declarations with
+[Comparator](comparator.json). The [project metadata](formalization.yaml)
+records the manuscript alignment, archive provenance, and verification status.
+
+Run the local kernel check and declaration audit from `BHPT/` with the
+pinned toolchain. Lake passes a 4096 MiB per-process memory limit to Lean.
+
+```sh
+lake build
+lake env lean Audit.lean
+```
 
 ## Citation
 

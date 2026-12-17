@@ -35,6 +35,7 @@ jobs:
             mathlib-cache-targets: Challenge Solution
           - project: PivotGray
           - project: ErdosPosa
+          - project: BHPT
     defaults:
       run:
         shell: bash

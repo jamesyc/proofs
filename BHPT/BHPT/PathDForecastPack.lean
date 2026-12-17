@@ -1,0 +1,105 @@
+module
+public import BHPT.PathDForecast
+
+@[expose] public section
+
+/-! Pack from deterministic pre-selection forecasts. No independent
+choices for the D terminal draw, the old-to-new permutation, the outer
+paths, the E paths, or the signed post-E tests remain to be supplied. -/
+namespace BHPT.PathCase.StageG
+open BHPT.SmallCore BHPT.AtomPrep BHPT.Coins BHPT.Binary BHPT.Nibble EFlip NativeSplit Wire Engine
+
+variable {c d k b n m t : Nat} {L : SideLayout b}
+  {Fam : Family m} {B : (i : Fin m) → BarePacking (Fam i)}
+  {C : Plans B} {I : Exterior C b}
+  {S : Sweep I} {U : Orders c d k}
+  {D : DBook I L S.remainder (U.middle b) (U.pending b)}
+  {Y : EBook I S.remainder t} {J : FProgram (hostOrder b) (U.long b) n} {V : LongRows J I}
+  {s : EScale b (U.middle b) (U.pending b) n m t}
+
+
+theorem LaunchInventory.replacePick (h : LaunchInventory S D Y V)
+    (P : ∀ i,L.DIndexReceipt (D.before i) (U.pending b)) :
+    LaunchInventory S (Arm.replacePick D P) Y V :=
+  ⟨h.names,h.shortLong,h.shortSeven,h.longSeven,h.wallD,h.wallE,h.wallF,
+   h.sl,h.sr,h.ends,h.wall,h.quota,h.lower⟩
+
+theorem paid_from_early_live {u f o a χ z v : Rat}
+    (large : U.threshold≤b) (start : BudgetB I) (clean : Live L S.remainder)
+    (guests : m≤2*hostOrder b) (h : LaunchInventory S D Y V)
+    (ok : s.Permitted) (budget : s.Accuracy (U.errors b) u (tolerance b U.K))
+    (width : DWidth U s u)
+    (ledger : Arm.Budget b m (U.middle b) (U.pending b) s.initial width.ρ width.κ width.e s.ΔD)
+    (R : DPair.Resources (Arm.eligible D) (U.pending b))
+    (size : U.middle b+(Arm.rowsCap (U.middle b) b+Arm.colsCap b)≤R.N^R.K)
+    (forecast : Arm.Forecast D R width.before s.initial ledger.w width.a width.r v o a χ z)
+    (margin : Arm.Margin ledger.w s.initial ledger.l ledger.h v)
+    (x0 : width.before .x=f) (y0 : width.before .y=f)
+    (fit : Arm.Fit (U.middle b) (U.pending b) ledger.w s.initial ledger.l ledger.h
+      width.ρ width.κ width.e f (width.before .z) width.r o a χ z)
+    (capacity : U.middle b<(U.pending b/4+1)*ledger.r)
+    (frozen : FrozenMasks Y s.Q)
+    (counts : OldCount Y s.initial s.w s.oldErr)
+    (scatter : scatteredEnds Y s.scatter)
+    (anchor : ∀ a, Near (anchorTotal Y a:Rat) (t:Rat) s.γ)
+    (long : ∀ a, Near (longDiag J Y.side a:Rat) ((n:Rat)/4) s.ε)
+    (stars : ∀ a i r,Near (requestsOn Y.side (FStock.named L a i) r (requestsOf J):Rat)
+      s.long s.jerr)
+    (support : FSupport L S.remainder J Y.side U.h U.l s.Δ s.ΔD s.α s.τ) :
+    Nonempty (PaidCrops I) := by
+  obtain ⟨P,stock,obs,pre,rows⟩ := Arm.choose_launch forecast clean size
+  exact paid_from_assignment_live large start clean guests (h.replacePick P) ok budget width ledger
+    stock margin x0 y0 obs fit capacity pre rows frozen counts scatter anchor long stars support
+
+theorem pack_from_early_live {u f o a χ z v : Rat}
+    (large : U.threshold≤b) (start : BudgetB I) (clean : Live L S.remainder)
+    (guests : m≤2*hostOrder b) (h : LaunchInventory S D Y V)
+    (ok : s.Permitted) (budget : s.Accuracy (U.errors b) u (tolerance b U.K))
+    (width : DWidth U s u)
+    (ledger : Arm.Budget b m (U.middle b) (U.pending b) s.initial width.ρ width.κ width.e s.ΔD)
+    (R : DPair.Resources (Arm.eligible D) (U.pending b))
+    (size : U.middle b+(Arm.rowsCap (U.middle b) b+Arm.colsCap b)≤R.N^R.K)
+    (forecast : Arm.Forecast D R width.before s.initial ledger.w width.a width.r v o a χ z)
+    (margin : Arm.Margin ledger.w s.initial ledger.l ledger.h v)
+    (x0 : width.before .x=f) (y0 : width.before .y=f)
+    (fit : Arm.Fit (U.middle b) (U.pending b) ledger.w s.initial ledger.l ledger.h
+      width.ρ width.κ width.e f (width.before .z) width.r o a χ z)
+    (capacity : U.middle b<(U.pending b/4+1)*ledger.r)
+    (frozen : FrozenMasks Y s.Q)
+    (counts : OldCount Y s.initial s.w s.oldErr)
+    (scatter : scatteredEnds Y s.scatter)
+    (anchor : ∀ a, Near (anchorTotal Y a:Rat) (t:Rat) s.γ)
+    (long : ∀ a, Near (longDiag J Y.side a:Rat) ((n:Rat)/4) s.ε)
+    (stars : ∀ a i r,Near (requestsOn Y.side (FStock.named L a i) r (requestsOf J):Rat)
+      s.long s.jerr)
+    (support : FSupport L S.remainder J Y.side U.h U.l s.Δ s.ΔD s.α s.τ) :
+    Nonempty (Packing b Fam) := by
+  obtain ⟨paid⟩ := paid_from_early_live large start clean guests h ok budget width ledger R size forecast margin x0 y0 fit capacity frozen counts scatter anchor long stars support
+  exact paid.finish
+
+theorem pack_from_early {u f o a χ z v : Rat}
+    (large : U.threshold≤b) (start : BudgetB I) (clean : Sweep.exclusive L I S.W)
+    (guests : m≤2*hostOrder b) (h : LaunchInventory S D Y V)
+    (ok : s.Permitted) (budget : s.Accuracy (U.errors b) u (tolerance b U.K))
+    (width : DWidth U s u)
+    (ledger : Arm.Budget b m (U.middle b) (U.pending b) s.initial width.ρ width.κ width.e s.ΔD)
+    (R : DPair.Resources (Arm.eligible D) (U.pending b))
+    (size : U.middle b+(Arm.rowsCap (U.middle b) b+Arm.colsCap b)≤R.N^R.K)
+    (forecast : Arm.Forecast D R width.before s.initial ledger.w width.a width.r v o a χ z)
+    (margin : Arm.Margin ledger.w s.initial ledger.l ledger.h v)
+    (x0 : width.before .x=f) (y0 : width.before .y=f)
+    (fit : Arm.Fit (U.middle b) (U.pending b) ledger.w s.initial ledger.l ledger.h
+      width.ρ width.κ width.e f (width.before .z) width.r o a χ z)
+    (capacity : U.middle b<(U.pending b/4+1)*ledger.r)
+    (frozen : FrozenMasks Y s.Q)
+    (counts : OldCount Y s.initial s.w s.oldErr)
+    (scatter : scatteredEnds Y s.scatter)
+    (anchor : ∀ a, Near (anchorTotal Y a:Rat) (t:Rat) s.γ)
+    (long : ∀ a, Near (longDiag J Y.side a:Rat) ((n:Rat)/4) s.ε)
+    (stars : ∀ a i r,Near (requestsOn Y.side (FStock.named L a i) r (requestsOf J):Rat)
+      s.long s.jerr)
+    (support : FSupport L S.remainder J Y.side U.h U.l s.Δ s.ΔD s.α s.τ) :
+    Nonempty (Packing b Fam) :=
+  pack_from_early_live large start (S.clean clean) guests h ok budget width ledger R size forecast margin x0 y0 fit capacity frozen counts scatter anchor long stars support
+
+end BHPT.PathCase.StageG

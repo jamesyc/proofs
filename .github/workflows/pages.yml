@@ -10,6 +10,8 @@ on:
       - ErdosPosa/erdos-posa.pdf
       - PivotGray/site/index.html
       - PivotGray/pivot-gray-codes.pdf
+      - BHPT/site/**
+      - BHPT/exact-tree-packings.pdf
       - LICENSE
   workflow_dispatch:
 
@@ -31,10 +33,11 @@ jobs:
       - name: Assemble the static site
         run: |
           pages_dir="$RUNNER_TEMP/pages"
-          mkdir -p "$pages_dir/erdos-posa" "$pages_dir/pivot-gray-codes"
+          mkdir -p "$pages_dir/erdos-posa" "$pages_dir/pivot-gray-codes" "$pages_dir/exact-tree-packings"
           cp site/index.html site/paper.css LICENSE "$pages_dir/"
           cp ErdosPosa/site/index.html ErdosPosa/erdos-posa.pdf "$pages_dir/erdos-posa/"
           cp PivotGray/site/index.html PivotGray/pivot-gray-codes.pdf "$pages_dir/pivot-gray-codes/"
+          cp BHPT/site/index.html BHPT/site/figure-1.png BHPT/exact-tree-packings.pdf "$pages_dir/exact-tree-packings/"
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

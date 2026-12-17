@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+
+project:
+  name: Exact tree packings in complete graphs for sufficiently large size caps
+  description: >-
+    For a computable threshold N and every n at least N, every finite
+    indexed family of trees with at most n edges per tree and at most
+    n(2n+1) edges in total packs edge-disjointly into the complete graph
+    on 2n+1 vertices. Equality in the edge budget gives a decomposition.
+  authors: [James Chang]
+  responsible_maintainers: [James Chang]
+  license: MIT
+
+classification:
+  arxiv: [math.CO]
+  msc2020: [05C05, 05C70, 05C80]
+
+sources:
+  - title: Exact tree packings in complete graphs for sufficiently large size caps
+    authors: [James Chang]
+    type: paper
+    id: https://doi.org/10.5281/zenodo.25312605
+    location: BHPT/exact-tree-packings.pdf
+    relationship: adapts
+    note: >-
+      Zenodo version 1, Theorem 1.1, using the J56 manuscript calibration.
+      The formalization follows the small-core, leaf-parent and bare-path
+      split, using its own explicit cutoff.
+  - title: An approximate version of the Tree Packing Conjecture
+    authors: [Julia Böttcher, Jan Hladký, Diana Piguet, Anusch Taraz]
+    type: paper
+    id: arXiv:1404.0697
+    location: Conjecture 43
+    relationship: background
+
+status:
+  scope: >-
+    Unconditional large-order packing for all finite indexed families of
+    nonempty trees satisfying the edge budgets, with injective vertex maps.
+    The named formal cutoff is a fixed natural number in guest-edge units.
+    The corresponding host threshold is 2N+1. The manuscript's separate
+    numerical bound of 10^2498 and the small-order computations are outside
+    the scope of the formalization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: Modular port of the supplied Lean development, independent Challenge, and CI wiring
+  notes: >-
+    The substantive proof is included here. It comes from checkpoint CP128
+    in BHPT-Large-Order-Lean-4.37.zip (SHA-256
+    05620850b097d0431945c42feffe3587a077b430c07db3eca65794370a8fe5c6).
+    The archive documents Lean automation including simp and omega and the
+    kernel axiom audit. It does not specify the models or human review
+    used to produce the upstream development. The port preserves the final
+    theorem's module dependencies, with Lean module visibility options
+    and explicit terms in the Challenge's shared edge definitions.
+
+fidelity:
+  divergences: >-
+    Indices and vertex labels are finite types Fin. A graph enumerates its
+    undirected simple edges as pairs with increasing endpoint labels.
+    A tree has a unique simple path between each pair of vertices. A
+    packing records a separate injective map for each guest plus a
+    duplicate-free list of the image edges. The formal cutoff takes the
+    maximum of the normalization, core, leaf-parent and bare-path
+    requirements. The Challenge compares the eventual packing assertion.
+    The audit also lists the theorems at the named cutoff.
+
+review:
+  status: machine-checked
+  notes: >-
+    The modular port passed a cold macOS build with Lean 4.37.0. The
+    declaration audit reported only propext, Classical.choice and
+    Quot.sound for the cutoff and all four audited theorems, in line with
+    the supplied CP128 audit. The separate Challenge build emitted only
+    its two deliberate placeholder warnings. CI is configured for
+    independent Comparator replay of the two compared declarations.
+
+alignment:
+  namespace: BHPT
+  statements:
+    - source: Theorem 1.1, large-order existence of a packing
+      lean: BHPT.largeOrderBHPT
+      module: BHPT.VerifiedBHPT
+      status: adapted
+      note: The witness is BHPT.explicitBHPTCutoff. The three packing branches are proved inside the development.
+    - source: Theorem 1.1, uniform packing at a sufficient threshold
+      lean: BHPT.bhptAtExplicitCutoff
+      module: BHPT.VerifiedBHPT
+      status: adapted
+      note: Uses the fixed arithmetic formal cutoff in place of the paper's numerical cutoff.
+    - source: Theorem 1.1, equality in the edge budget
+      lean: BHPT.Paper.decomposes
+      module: Solution
+      status: proved
+      note: Given a packing with full edge budget, the paid-edge list is a permutation of the complete host edge list.
