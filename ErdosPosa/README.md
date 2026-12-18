@@ -7,7 +7,7 @@ most $C h^{127} k \log_2(k+1)$ vertices meeting every $H$-model, for an
 absolute constant $C$. For $H=K_3$, this is the cycle packing and
 feedback vertex set problem.
 
-[Revised manuscript](erdos-posa.pdf) · [TeX source](erdos-posa.tex)
+[Project page](https://jamesyc.github.io/proofs/erdos-posa/) · [Revised manuscript](erdos-posa.pdf) · [TeX source](erdos-posa.tex) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25309237) · [Hexagon](https://hexagonmath.org/2612.03711v1)
 
 The bound addresses the question of whether the coefficient of
 $k \log(k+1)$ can be taken polynomial in the pattern order.
