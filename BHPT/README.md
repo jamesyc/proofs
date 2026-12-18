@@ -1,6 +1,6 @@
 # Exact tree packings in complete graphs
 
-James Chang · [Project page](https://jamesyc.github.io/proofs/exact-tree-packings/) · [Manuscript PDF](exact-tree-packings.pdf) · [TeX source](exact-tree-packings.tex) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25312605)
+James Chang · [Project page](https://jamesyc.github.io/proofs/exact-tree-packings/) · [Manuscript PDF](exact-tree-packings.pdf) · [TeX source](exact-tree-packings.tex) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25312605) · [Hexagon](https://hexagonmath.org/abs/2612.03706v1)
 
 ## The result
 
