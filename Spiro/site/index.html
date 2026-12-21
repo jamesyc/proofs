@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A resolution of Spiro’s signed-tree conjecture</title>
+  <meta name="description" content="James Chang’s paper on the maximum of the minimum signed Wiener index of a tree. Try an eight-vertex double star, read the proof, and explore the Lean formalization.">
+  <meta name="citation_title" content="A resolution of Spiro’s signed-tree conjecture">
+  <meta name="citation_author" content="Chang, James">
+  <meta name="citation_publication_date" content="2026/12/20">
+  <meta name="citation_doi" content="10.5281/zenodo.25471920">
+  <meta name="citation_pdf_url" content="https://jamesyc.github.io/proofs/spiro/spiro.pdf">
+  <link rel="canonical" href="https://jamesyc.github.io/proofs/spiro/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="A resolution of Spiro’s signed-tree conjecture">
+  <meta property="og:description" content="The balanced double star uniquely maximizes the minimum signed Wiener index from eight vertices onward.">
+  <meta property="og:url" content="https://jamesyc.github.io/proofs/spiro/">
+  <link rel="stylesheet" href="../paper.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ScholarlyArticle",
+      "headline": "A resolution of Spiro’s signed-tree conjecture",
+      "author": {"@type": "Person", "name": "James Chang"},
+      "datePublished": "2026-12-20",
+      "inLanguage": "en",
+      "identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": "10.5281/zenodo.25471920"},
+      "sameAs": [
+        "https://doi.org/10.5281/zenodo.25471920",
+        "https://hexagonmath.org/2612.05272v1"
+      ],
+      "url": "https://jamesyc.github.io/proofs/spiro/",
+      "encoding": {
+        "@type": "MediaObject",
+        "encodingFormat": "application/pdf",
+        "contentUrl": "https://jamesyc.github.io/proofs/spiro/spiro.pdf"
+      }
+    }
+  </script>
+  <style>
+    .example {
+      width: 100%;
+      max-width: 32rem;
+      padding: clamp(1rem, 2.5vw, 1.65rem);
+      border-radius: .65rem;
+      background: #191a37;
+      color: #fcfcff;
+    }
+    .example figcaption, .controls:not([hidden]), .score:not([hidden]) {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .25rem .8rem;
+    }
+    .example figcaption, .controls { color: #c6c8e0; font-size: .875rem; }
+    .example strong { color: #fcfcff; font-size: 1rem; }
+    .tree { position: relative; margin: 1rem 0; }
+    .tree svg { display: block; width: 100%; height: auto; }
+    .example button { cursor: pointer; }
+    .example button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+    .tree button {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: clamp(1.625rem, 3vw, 2.125rem);
+      aspect-ratio: 1;
+      border: 1px solid #b5abff;
+      padding: 0;
+      border-radius: 50%;
+      background: #343359;
+      color: white;
+      font: 600 1.15rem/1 var(--mono);
+    }
+    .tree button:hover { background: var(--accent); }
+    .controls button {
+      padding: .15rem 0;
+      color: #eeedf9;
+      background: none;
+      border: 0;
+      font: inherit;
+      text-decoration: underline;
+      text-underline-offset: .2em;
+    }
+    .score { margin-top: .85rem; padding-top: .8rem; border-top: 1px solid #494a69; }
+    .score b { font: 600 1.35rem/1.3 var(--mono); color: #f6d5a6; }
+    .score span { color: #cecff1; font-size: .875rem; }
+    .reader-guide { margin-top: 1.75rem; }
+    .reader-guide ol { margin: .9rem 0 0; padding-left: 1.35rem; }
+    .reader-guide li + li { margin-top: .55rem; }
+    @media (max-width: 30rem) {
+      .header nav { flex-wrap: wrap; gap: .5rem .65rem; font-size: .8125rem; }
+      .actions { gap: .5rem; }
+      .action { padding-inline: .6rem; font-size: .875rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="frame header">
+    <a class="wordmark" href="../">Proofs</a>
+    <nav aria-label="On this page">
+      <a href="#abstract">Abstract</a>
+      <a href="#reader-guide">Reader’s guide</a>
+      <a href="#lean">Lean formalization</a>
+    </nav>
+  </header>
+
+  <main class="frame">
+    <section class="hero" aria-labelledby="paper-title">
+      <div>
+        <p class="byline"><strong>James Chang</strong> <time datetime="2026-12-20">December 20, 2026</time></p>
+        <h1 id="paper-title">A resolution of Spiro’s signed-tree conjecture</h1>
+        <div class="actions">
+          <a class="action action-primary" href="spiro.pdf" type="application/pdf">Read the PDF</a>
+          <a class="action action-secondary" href="https://doi.org/10.5281/zenodo.25471920">Zenodo DOI</a>
+          <a class="action action-secondary" href="https://hexagonmath.org/2612.05272v1">Hexagon</a>
+          <a class="action action-secondary" href="https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000122&amp;version=1">Palomar</a>
+          <a class="action action-secondary" href="spiro.tex" download>TeX source</a>
+        </div>
+      </div>
+
+      <figure class="example">
+        <figcaption><strong>Balanced double star</strong> 8 vertices</figcaption>
+        <div class="tree" role="group" aria-label="Edge signs">
+          <svg viewBox="0 0 400 208" role="img" aria-label="Two adjacent centers with three leaves each.">
+            <g stroke="#b5abff" stroke-width="3">
+              <line x1="140" y1="104" x2="50" y2="12" data-edge="Upper left" />
+              <line x1="140" y1="104" x2="12" y2="104" data-edge="Middle left" />
+              <line x1="140" y1="104" x2="50" y2="196" data-edge="Lower left" />
+              <line x1="140" y1="104" x2="260" y2="104" data-edge="Central" />
+              <line x1="260" y1="104" x2="350" y2="12" data-edge="Upper right" />
+              <line x1="260" y1="104" x2="388" y2="104" data-edge="Middle right" />
+              <line x1="260" y1="104" x2="350" y2="196" data-edge="Lower right" />
+            </g>
+            <g fill="#eeedf9">
+              <circle cx="50" cy="12" r="8" /><circle cx="350" cy="12" r="8" />
+              <circle cx="12" cy="104" r="8" /><circle cx="388" cy="104" r="8" />
+              <circle cx="50" cy="196" r="8" /><circle cx="350" cy="196" r="8" />
+            </g>
+            <g fill="#f6d5a6">
+              <circle cx="140" cy="104" r="11" /><circle cx="260" cy="104" r="11" />
+            </g>
+          </svg>
+        </div>
+        <noscript>The least possible index for this tree is 26.</noscript>
+        <div class="controls" hidden>Select a sign to flip it. <button type="button">Reset</button></div>
+        <output class="score" hidden>
+          <strong>Index <b></b></strong>
+          <span></span>
+        </output>
+      </figure>
+    </section>
+
+    <div class="details">
+      <div>
+        <section class="abstract" aria-labelledby="abstract">
+          <h2 id="abstract">Abstract</h2>
+          <p>
+            Give each edge of a tree a sign, +1 or −1. For each unordered pair of vertices,
+            take the absolute value of the sum of signs along the path between them.
+            The smallest possible total over all signings is the tree’s minimum signed Wiener index.
+          </p>
+          <p>
+            We prove that among trees on <i>n</i> ≥ 5 vertices, the largest such minimum is
+            ⌊(7<i>n</i>² − 20<i>n</i> + 24)/12⌋. The balanced double star attains it.
+            Its two adjacent centers divide the leaves as evenly as possible.
+            At seven vertices three trees tie. From eight vertices onward the balanced
+            double star is the unique maximizer up to isomorphism.
+          </p>
+          <p>
+            This settles the upper inequality in
+            <a href="https://arxiv.org/html/2106.11869v1#S6.Thmthm4">Spiro’s conjecture</a>.
+            Together with the results of <a href="https://aixiv.online/abs/2612.05118">Orden</a>
+            and <a href="https://arxiv.org/abs/2208.01984">Guo, Wang, and Wang</a>, it shows
+            that both inequalities hold for all trees on <i>n</i> vertices if and only if 1 ≤ <i>n</i> ≤ 29.
+          </p>
+        </section>
+
+        <section class="reader-guide" aria-labelledby="reader-guide">
+          <h2 id="reader-guide">Reader’s guide</h2>
+          <ol>
+            <li><a href="spiro.pdf#page=2">Figure 1</a> shows the three maximizers at seven vertices and the sole maximizer at eight.</li>
+            <li><a href="spiro.pdf#page=5">Section 4</a> compares a signed tree with a double star and tracks which paths cost less.</li>
+            <li><a href="spiro.pdf#page=6">Section 5</a> uses the two color classes to choose an edge to cut or a root for an alternating signing.</li>
+          </ol>
+        </section>
+      </div>
+
+      <section class="lean" aria-labelledby="lean">
+        <h2 id="lean">Lean formalization</h2>
+        <p>Palomar v1 verifies the sharp upper bound and its attainment by a balanced double star. The current Lean 4.37.0 development with Mathlib also proves uniqueness up to isomorphism and all small cases. The lower inequality relies on the cited work.</p>
+        <p>Run <code>lake build</code> from <code>Spiro</code> to check the proof locally.</p>
+        <ul class="resources">
+          <li><a href="https://github.com/jamesyc/proofs/blob/main/Spiro/Solution.lean">Read the nine theorems</a></li>
+          <li><a href="https://github.com/jamesyc/proofs/blob/main/Spiro/Challenge.lean">Read the independent Challenge</a></li>
+          <li><a href="https://github.com/jamesyc/proofs/blob/main/Spiro/docs/checks.md">View the verification record</a></li>
+          <li><a href="https://github.com/jamesyc/proofs/blob/main/Spiro/formalization.yaml">Formalization metadata</a></li>
+          <li><a href="https://github.com/jamesyc/proofs/tree/main/Spiro">Browse the source and build instructions</a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="frame footer">
+    <a href="https://github.com/jamesyc/proofs">Proofs on GitHub</a>
+    <a href="https://doi.org/10.5281/zenodo.25471920">DOI 10.5281/zenodo.25471920</a>
+  </footer>
+
+  <script>
+    const tree = document.querySelector(".tree");
+    const score = document.querySelector(".score");
+    const initial = [-1, 1, -1, 1, -1, 1, -1];
+    let signs = initial.slice();
+    const {width, height} = tree.querySelector("svg").viewBox.baseVal;
+    const edges = Array.from(tree.querySelectorAll("line"));
+    const buttons = edges.map((edge, i) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.style.left = (edge.x1.baseVal.value + edge.x2.baseVal.value) / 2 / width * 100 + "%";
+      button.style.top = (edge.y1.baseVal.value + edge.y2.baseVal.value) / 2 / height * 100 + "%";
+      button.addEventListener("click", () => {
+        signs[i] *= -1;
+        update();
+      });
+      tree.append(button);
+      return button;
+    });
+
+    function update() {
+      buttons.forEach((button, i) => {
+        button.textContent = signs[i] > 0 ? "+" : "−";
+        const sign = signs[i] > 0 ? "positive" : "negative";
+        button.setAttribute("aria-label", edges[i].dataset.edge + " edge, " + sign + ". Flip sign");
+      });
+      // Equation (2.1) with n = 8 and A = B = 4, after normalizing the central edge.
+      const opposite = sign => sign !== signs[3];
+      const x = signs.slice(0, 3).filter(opposite).length;
+      const y = signs.slice(4).filter(opposite).length;
+      const index = 58 + 2 * (x*x + x*y + y*y - 7*(x+y));
+      score.querySelector("b").textContent = index;
+      score.querySelector("span").textContent = index === 26 ? "Minimum attained" : (index - 26) + " above minimum";
+    }
+
+    document.querySelector(".controls button").addEventListener("click", () => {
+      signs = initial.slice();
+      update();
+    });
+    update();
+    document.querySelector(".controls").hidden = false;
+    score.hidden = false;
+  </script>
+</body>
+</html>

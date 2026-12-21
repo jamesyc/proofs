@@ -20,6 +20,15 @@ classification:
   msc2020: [05C05, 05C09, 05C22]
 
 sources:
+  - title: A resolution of Spiro’s signed-tree conjecture
+    authors: [James Chang]
+    type: original-proof
+    location: Spiro/docs/spiro.tex
+    relationship: other
+    note: >-
+      Lean covers Theorem 1.1 and the small orders. Corollary 1.2 also
+      invokes external results of Orden and of Guo, Wang and Wang on
+      the lower inequality.
   - title: A proof of the upper half of Spiro’s Signed-Tree Conjecture
     authors: [James Chang]
     type: original-proof
@@ -49,7 +58,8 @@ sources:
     note: >-
       Proves the same closed form for the maximum within double stars for
       n ≥ 5 and reports exhaustive checks of the upper bound over all trees
-      for 5 ≤ n ≤ 28. The preprint leaves the unrestricted upper bound open.
+      for 5 ≤ n ≤ 28. Its computer-assisted Theorem 1 gives the lower
+      bound through order 29 and classifies the minimizing trees there.
 
 status:
   scope: >-

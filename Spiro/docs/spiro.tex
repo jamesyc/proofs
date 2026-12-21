@@ -1,0 +1,790 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[letterpaper,textwidth=6.08in,textheight=8.79in,centering]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{
+  pdftitle={A resolution of Spiro's signed-tree conjecture},
+  pdfauthor={James Chang},
+  pdfsubject={Extremal values of the minimum signed Wiener index of a tree},
+  pdfkeywords={signed tree, Wiener index, double star, extremal graph theory}
+}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\dist}{dist}
+\newcommand{\Z}{\mathbb Z}
+
+% Fill distinguishes the two color classes even in monochrome.
+\definecolor{treeink}{RGB}{24,66,82}
+\tikzset{
+  tree diagram/.style={font=\small,line cap=round,line join=round},
+  twig/.style={draw=black!75,line width=.75pt},
+  dot A/.style={circle,draw=treeink,fill=treeink,line width=.8pt,
+    inner sep=0pt,minimum size=6pt},
+  dot B/.style={dot A,fill=white},
+  named A/.style={dot A,text=white,minimum size=16pt},
+  named B/.style={dot B,text=black,minimum size=16pt},
+  path edge/.style={draw=treeink,line width=1.65pt},
+  edge sign/.style={midway,fill=white,inner sep=1.5pt,font=\small},
+  mutual/.style={draw=treeink,line width=1.1pt,
+    {Stealth[length=5pt,width=4pt]}-{Stealth[length=5pt,width=4pt]}}
+}
+
+\begin{document}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\title[A resolution of Spiro's signed-tree conjecture]
+  {A resolution of Spiro's signed-tree conjecture}
+\author{James Chang}
+\date{}
+\subjclass[2020]{Primary 05C05, 05C22; Secondary 05C09}
+\keywords{Signed tree, Wiener index, double star, extremal graph theory}
+
+\begin{abstract}
+For a tree $T$ with edge signs in $\{-1,1\}$, the signed Wiener index
+is the sum over unordered vertex pairs of the absolute value of the
+sum of signs along their path. Let $W_*(T)$ denote its minimum over
+all signings. We prove that the maximum of $W_*(T)$ over $n$-vertex trees is
+$\lfloor(7n^2-20n+24)/12\rfloor$ for $n\ge5$. The balanced double
+star is the unique maximizer up to isomorphism for $n\ge8$, and we
+determine all ties for smaller orders. The key step is a comparison
+with a double star that accounts for both the cost of paths crossing
+a chosen edge and the savings on paths confined to either side.
+This proves the upper inequality in Spiro's signed-tree conjecture.
+Combined with known results on the lower inequality, our theorem
+shows that both inequalities hold for all trees of order $n$ exactly
+when $1\le n\le29$.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $T$ be a finite tree and $\sigma:E(T)\to\{-1,1\}$ a signing.
+For vertices $i,j$, let $P_{ij}$ be their unique path and put
+\[
+ d_\sigma(i,j)=\left|\sum_{e\in E(P_{ij})}\sigma(e)\right|.
+\]
+We call $d_\sigma(i,j)$ the cost of the pair. Each edge contributes
+the same sign in either direction. The \emph{signed Wiener index}
+of $(T,\sigma)$ and the \emph{minimum signed Wiener index} of $T$ are
+\[
+ W_\sigma(T)=\sum_{\{i,j\}\in\binom{V(T)}{2}}d_\sigma(i,j),
+ \qquad W_*(T)=\min_\sigma W_\sigma(T).
+\]
+
+Spiro \cite[Conjecture~6.4 in the preprint]{Spiro} conjectured that
+every tree $T$ of order $n$ satisfies
+\begin{equation}\label{eq:conjecture}
+ W_*(P_n)\le W_*(T)\le\max_{D\in\mathcal D_n}W_*(D),
+\end{equation}
+where $P_n$ is the path and $\mathcal D_n$ consists of the trees of
+order $n$ in which at most two vertices together meet every edge.
+Spiro calls these trees double stars. We show that for $n\ge2$
+every maximizer has two \emph{adjacent} vertices meeting every edge,
+as in the narrower definition of a double star used in \cite{Weisstein}.
+
+Write $D_{p,q}$ for the tree formed by attaching $p$ and $q$ leaves
+to the respective ends of an edge, where $p,q\ge0$ and $p+q=n-2$.
+The star is $S_n=D_{0,n-2}$. The \emph{balanced double star} is
+$D_{p,q}$ with $|p-q|\le1$, determined up to isomorphism by $n$.
+Put
+\[
+ H_n=\frac{7n^2-20n+24}{12}.
+\]
+
+\begin{theorem}\label{thm:main}
+For every $n\ge5$, the maximum of $W_*(T)$ over trees of order $n$
+is $\lfloor H_n\rfloor$. The balanced double star attains the maximum
+and is the unique maximizer up to isomorphism for $n\ge8$.
+The only additional maximizers are $S_n$ for $n=5,6,7$ and $D_{1,4}$
+for $n=7$.
+\end{theorem}
+
+Figure~\ref{fig:extremal} shows the transition to uniqueness.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[tree diagram]
+  % Order seven: the three distinct maximizing shapes.
+  \foreach \angle in {0,60,...,300}{
+    \draw[twig] (0,0) -- (\angle:1.06) node[dot B] {};
+  }
+  \node[dot A] at (0,0) {};
+  \node at (0,-1.39) {$S_7$};
+  \begin{scope}[xshift=3.45cm]
+    \draw[twig] (-1.56,0) node[dot B] {} -- (-.51,0) -- (.51,0);
+    \foreach \angle in {-75,-25,25,75}{
+      \draw[twig] (.51,0) -- ++(\angle:1.1) node[dot A] {};
+    }
+    \node[dot A] at (-.51,0) {};
+    \node[dot B] at (.51,0) {};
+    \node at (0,-1.39) {$D_{1,4}$};
+  \end{scope}
+  % The balanced trees at orders seven and eight differ by one leaf.
+  \foreach \shiftx/\leftcount in {7/2,10.95/3}{
+    \begin{scope}[xshift=\shiftx cm]
+      \draw[twig] (-.51,0) -- (.51,0);
+      \foreach \angle in {-55,0,55}{
+        \draw[twig] (.51,0) -- ++(\angle:1.1) node[dot A] {};
+      }
+      \foreach \angle in {125,235}{
+        \draw[twig] (-.51,0) -- ++(\angle:1.1) node[dot B] {};
+      }
+      \ifnum\leftcount=3
+        \draw[twig] (-.51,0) -- (-1.61,0) node[dot B] {};
+      \fi
+      \node[dot A] at (-.51,0) {};
+      \node[dot B] at (.51,0) {};
+      \node at (0,-1.39) {$D_{\leftcount,3}$};
+    \end{scope}
+  }
+  \draw[black!55] (-1.2,-1.74) -- ++(0,-.11) -| (8.72,-1.74);
+  \draw[black!55] (9.23,-1.74) -- ++(0,-.11) -| (12.67,-1.74);
+  \node at (3.76,-2.18) {$n=7,\quad W_*=18$};
+  \node at (10.95,-2.18) {$n=8,\quad W_*=26$};
+\end{tikzpicture}
+\caption{All maximizers up to isomorphism at orders seven and eight.
+Filled and open vertices distinguish the two bipartition classes
+throughout the figures.}
+\label{fig:extremal}
+\end{figure}
+
+For $\mathcal D_n$, Orden \cite[Theorems~2 and~3, Table~1]{Orden}
+obtained the formula for $n\ge5$, uniqueness for $n\ge8$, and the
+small-order ties. Orden also checked the bound for all trees with
+$5\le n\le28$ by computer. Our proof treats arbitrary trees without
+enumeration.
+
+\begin{corollary}\label{cor:resolution}
+The upper inequality in \eqref{eq:conjecture} holds for every $n\ge1$.
+Both inequalities hold for all trees of order $n$ if and only if
+$1\le n\le29$.
+\end{corollary}
+
+\begin{proof}
+For $n\ge5$ the upper bound follows from Theorem~\ref{thm:main}
+since the balanced double star belongs to $\mathcal D_n$. For $n\le4$
+every tree belongs to $\mathcal D_n$. For the lower bound, alternating
+signs on $P_n$ attain the parity lower bound on each path, so
+$W_*(P_n)=\lfloor n^2/4\rfloor$. Orden \cite[Theorem~1]{Orden} verified
+the lower inequality by computer through order~29. Guo, Wang and Wang
+\cite[Theorem~1]{Guo} gave counterexamples for every $n\ge30$.
+\end{proof}
+
+\subsection*{Proof outline}
+An edge $uv$ determines a double star with centers $u,v$ and the
+same bipartition as $T$. When $uv$ is positive, the index of this
+double star is a quadratic in the numbers of negative leaf edges
+at the two centers (Section~\ref{sec:double}).
+The difficulty is to transfer a low-cost signing back to $T$ while
+controlling paths that stay on one side of $uv$.
+
+The signing lemma of Section~\ref{sec:rooted} allows each count to
+change during the transfer. The savings on paths within a component
+compensate for the resulting quadratic error. In
+Section~\ref{sec:edge} we use this trade-off to bound $W_*(T)$ by
+the comparison index less an explicit term that vanishes only for
+a double star. Section~\ref{sec:orientation} uses the bipartition
+to select an edge or to find a root at which alternating signs suffice.
+
+\section{The quadratic for a double star}\label{sec:double}
+
+Consider $D_{p,q}$ with centers $u,v$ in bipartition classes of sizes
+$A=q+1$ and $B=p+1$, respectively. Reversing all signs preserves
+the index, so assume $\sigma(uv)=1$. Let $X,Y$ count the negative
+leaf edges at $u,v$, respectively, and put
+\[
+ k=\frac{n-1}{3},\qquad K=\lfloor n/3\rfloor,\qquad
+ Q_n(X,Y)=(X-k)^2+(X-k)(Y-k)+(Y-k)^2.
+\]
+
+We record the calculation of \cite[Section~3]{Orden} in the form
+needed below. Each edge contributes one. A leaf and the opposite
+center cost two precisely when the leaf edge is positive. Leaves at
+the same center cost two if their signs agree and zero otherwise.
+Leaves at opposite centers cost one, plus two if both signs are
+positive. Thus the index is
+\begin{align}
+ F(X,Y)
+ &=n-1+2(p-X+q-Y)+pq+2(p-X)(q-Y) \notag\\
+ &\quad+2\left[\binom X2+\binom{p-X}2+\binom Y2+\binom{q-Y}2\right]\notag\\
+ &=(n-1)(n-2)+AB+2\bigl[X^2+XY+Y^2-(n-1)(X+Y)\bigr]\notag\\
+ &=H_n-\frac{(A-B)^2}{4}-\frac23+2Q_n(X,Y).
+ \label{eq:cost}
+\end{align}
+Every integer pair in $[0,p]\times[0,q]$ occurs. We will use two
+facts about $Q_n$. It is nonnegative, with its only zero at $(k,k)$,
+and $Q_n(K,K)=3(K-k)^2\le1/3$ since $|K-k|\le1/3$.
+
+\begin{lemma}\label{lem:witness}
+For $n\ge5$ the balanced double star has minimum $\lfloor H_n\rfloor$.
+The star has the same minimum for $n=5,6,7$ and a smaller one for
+$n\ge8$. Also $W_*(D_{1,4})=18=\lfloor H_7\rfloor$.
+\end{lemma}
+
+\begin{proof}
+For the balanced double star, $|A-B|\le1$ and
+$\min(p,q)=\lfloor(n-2)/2\rfloor\ge K$. Hence \eqref{eq:cost} gives
+\[
+ H_n-1<H_n-\frac14-\frac23\le W_*(D_{p,q})\le F(K,K)\le H_n.
+\]
+Integrality proves the first assertion. On $S_n$, splitting the leaf
+signs as evenly as possible minimizes the number of equally signed
+pairs, giving $W_*(S_n)=\lceil(n-1)^2/2\rceil$.
+This yields $8,13,18$ at orders $5,6,7$, respectively, while for
+$n\ge8$ we have
+\[
+ H_n-W_*(S_n)\ge H_n-\frac{(n-1)^2+1}{2}
+ =\frac{(n-2)(n-6)}{12}\ge1 .
+\]
+For $D_{1,4}$, $k=2$ and $X\le1$, so $Q_7(X,Y)$ is a positive
+integer. It equals one at $(1,2)$, giving $F(1,2)=18$.
+\end{proof}
+
+At orders $1,2,3$ the maxima are $0,1,2$, respectively. At order
+four the only trees are $P_4$ and $S_4$, with minima four and five.
+Only at $n=4$ does $\lfloor H_n\rfloor$ differ from the maximum.
+
+\section{A signing lemma for rooted trees}\label{sec:rooted}
+
+We first describe how to control the cost within one component of a
+cut. Fix a proper two-coloring of a rooted tree, calling the colors
+\emph{even} and \emph{odd}. The root may have either color, since we
+keep the coloring fixed when passing to a subtree. Assign height $0$
+to every even vertex and height $1$ or $-1$ to each odd vertex. Give
+the edge from parent $i$ to child $j$ the sign $h(j)-h(i)$. If $w$
+is the lowest common ancestor of $i,j$, telescoping along the two
+paths from $w$ gives
+\begin{equation}\label{eq:height}
+ d_\sigma(i,j)=|h(i)+h(j)-2h(w)|.
+\end{equation}
+
+Let $O$ be the set of odd vertices, $a=|O|$, and
+$x=|\{i\in O:h(i)=1\}|$. If all vertices in $O$ were leaves at a
+common even root, the pair $\{i,j\}\subseteq O$ would cost
+$|h(i)+h(j)|$. Define the saving on these pairs, in units of two, by
+\[
+ G=\frac12\sum_{\{i,j\}\in\binom O2}
+       \bigl(|h(i)+h(j)|-d_\sigma(i,j)\bigr).
+\]
+By \eqref{eq:height}, a pair contributes zero if $w$ is even. If $w$
+is odd, it contributes $1$ when $h(i)=h(j)=h(w)$ and $-1$ otherwise.
+For an even vertex $z$, let $M_z$ count the odd vertices $i$ with
+$d_\sigma(i,z)=3$. This occurs precisely when their lowest common
+ancestor is odd and has height $-h(i)$. All other odd vertices are
+at cost one from $z$, so
+\begin{equation}\label{eq:mixed}
+ \sum_{i\in O} d_\sigma(i,z)=a+2M_z.
+\end{equation}
+
+\begin{lemma}[Targeted signing]\label{lem:target}
+For every real $r\in[0,a]$ the heights can be chosen so that
+\begin{equation}\label{eq:target}
+ G\ge (x-r)^2-\dist(r,\Z)^2,\qquad
+ M_z\le\min\{x,a-x\}\quad\text{for every even }z .
+\end{equation}
+If $r\le a/2$, we may also require $x\le a/2$.
+\end{lemma}
+
+\begin{proof}
+We induct on the number of vertices. If $a\le1$, choose $x$ to be
+a nearest integer to $r$, rounding a tie down. Then $G=0$ and
+$M_z=0$ for every even $z$.
+
+Negating all heights preserves $G$ and every $M_z$ and replaces $x$
+by $a-x$. It therefore suffices to treat $r\le a/2$, since a signing
+for $a-r$ gives one for $r$ by negation. Moreover, when $r\le a/2$
+and $x>a/2$, this operation cannot increase the error $|x-r|$.
+
+\emph{Even root.}
+Distribute $r$ among the child subtrees in any order, filling each
+up to its number of odd vertices before proceeding to the next.
+In subtrees assigned zero or their full capacity, make all odd
+heights negative or positive, respectively. Such a subtree has
+nonnegative saving and all its mixed counts $M_z$ vanish. Pairs in
+different subtrees have even lowest common ancestor, so their
+contributions to $G$ and to the mixed counts are zero.
+
+If no subtree receives a partial target, then $x=r$ and we are done.
+Otherwise there is exactly one such subtree. Apply induction there.
+Its target differs from $r$ by an integer, and its signed error is
+$x-r$. This proves the first inequality in \eqref{eq:target}. The
+second follows since neither sign count in the subtree exceeds its
+counterpart in the whole tree. Negate all heights if necessary.
+
+\emph{Odd root.}
+Give the root height $-1$. Partition $O$ into the singleton root and
+the sets of odd vertices in the child subtrees. Write $a_i$ for the
+part sizes and $m_0=\max_i a_i$. If $m_0\le a-r$, give all odd
+vertices height $-1$. Each pair in distinct parts has the root as
+lowest common ancestor and contributes one to $G$. Thus
+\[
+ G\ge\frac12\left(a^2-\sum_i a_i^2\right)
+ \ge\frac{a(a-m_0)}2\ge\frac{ar}2\ge r^2 ,
+\]
+and all $M_z$ vanish.
+
+Otherwise a child subtree contains $m_0>a-r\ge a/2$ odd vertices.
+Let $t=a-m_0$ and give all $t$ odd vertices outside this subtree
+height $-1$. Inside, apply induction at target $r-t$. This is
+permitted since $0<r-t\le(m_0-t)/2\le m_0/2$. We obtain
+$x\le m_0/2$ positive heights. Each outside odd vertex forms
+$m_0-x$ pairs of contribution $1$ and $x$ pairs of contribution
+$-1$ with the subtree. Pairs wholly outside contribute nonnegatively.
+Consequently
+\begin{align*}
+ G&\ge (x-r+t)^2-\dist(r-t,\Z)^2+t(m_0-2x)\\
+  &=(x-r)^2-\dist(r,\Z)^2+t(a-2r),
+\end{align*}
+as $t$ is integral. The last term is nonnegative. For an even vertex
+inside the subtree, induction bounds $M_z$ by $x$, and outside odd
+vertices add nothing. For an even vertex outside, only the $x$
+positive vertices inside can contribute. In both cases
+$M_z\le x=\min\{x,a-x\}$.
+\end{proof}
+
+The rounding term in \eqref{eq:target} lets us compare the number
+$X=a-x$ of negative heights with an integer minimizer.
+
+\begin{corollary}\label{cor:quadratic}
+For any monic real quadratic $f$ there is a choice of
+heights satisfying the mixed bounds in \eqref{eq:target} and
+\[
+ f(X)-G\le\min_{j\in\{0,\ldots,a\}}f(j).
+\]
+\end{corollary}
+
+\begin{proof}
+Write $f(s)=(s-c)^2+d$. If $0\le c\le a$, use target $r=a-c$.
+Then $(x-r)^2=(X-c)^2$ and $\dist(r,\Z)=\dist(c,\Z)$. The minimum
+on the right is $d+\dist(c,\Z)^2$, so \eqref{eq:target} gives the
+claim. Otherwise take $X$ to be the endpoint of $[0,a]$ nearest to
+$c$. All odd heights then agree, giving $G\ge0$ and $M_z=0$.
+\end{proof}
+
+\section{Comparison across an edge}\label{sec:edge}
+
+Fix an edge $uv$ of $T$. Root the components of $T-uv$ at $u$ and $v$,
+respectively. On each side, parity now refers to distance from its
+own root. Let $a,b$ count the odd vertices on the two sides and let
+$C,D$ count the even vertices other than the roots, in the same order.
+The global bipartition classes containing $u,v$ have sizes
+\begin{equation}\label{eq:classes}
+ A=b+C+1,\qquad B=a+D+1.
+\end{equation}
+A branch on one side is a component left after removing its root.
+Write $C_i$ for the numbers of even vertices in the branches at $u$
+and $D_i$ for the analogous counts at $v$. Define
+\[
+ J_C=\sum_{i<j}C_iC_j,\qquad J_D=\sum_{i<j}D_iD_j,\qquad J=J_C+J_D.
+\]
+
+\begin{proposition}[Edge bound]\label{prop:edge}
+Let $F$ be the cost in \eqref{eq:cost} for $D_{B-1,A-1}$.
+For any integers $0\le X_0\le a$ and $0\le Y_0\le b$,
+\begin{equation}\label{eq:edge}
+ W_*(T)\le F(X_0,Y_0)-2(C+D+CD+J).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Give $uv$ sign $+1$ and use height signings on the two sides.
+Let $x,y$ be the positive counts, $X=a-x$, $Y=b-y$ the negative
+counts, and $G_u,G_v$ the corresponding savings in units of two.
+For now assume only the bounds on $M_z$ in \eqref{eq:target}.
+
+Construct a signed double star on the same vertices, retaining $uv$.
+Each odd vertex becomes a leaf at its own root with edge sign equal
+to its height. Each even nonroot vertex becomes a leaf at the
+\emph{opposite} root with positive edge sign. By \eqref{eq:classes}
+the leaf populations are $B-1,A-1$, so the comparison index is
+$F(X,Y)$. Figure~\ref{fig:compare} gives an example.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[tree diagram]
+  % Keep the central edge and the unaltered leaves in the same positions.
+  \foreach \shiftx in {0,6.7}{
+    \begin{scope}[xshift=\shiftx cm]
+      \node[named A] (u) at (-.70,0) {$u$};
+      \node[named B] (v) at ( .70,0) {$v$};
+      \node[named B] (p) at (-2.05, 1.08) {$p$};
+      \node[named B] (r) at (-2.05,-1.08) {$r$};
+      \node[named A] (s) at ( 2.05, 1.08) {$s$};
+      \node[named A] (t) at ( 2.05,-1.08) {$t$};
+      \draw[twig] (u) -- node[edge sign] {$+$} (v);
+      \draw[twig] (u) -- node[edge sign] {$+$} (r);
+      \draw[twig] (v) -- node[edge sign] {$+$} (s);
+      \draw[twig] (v) -- node[edge sign] {$-$} (t);
+      \ifdim\shiftx pt=0pt
+        \node[named A] (z) at (-3.45, 1.08) {$z$};
+        \node[named B] (q) at (-3.45,-.58) {$q$};
+        \draw[twig] (u) -- node[edge sign] {$-$} (p);
+        \draw[path edge] (p) -- node[edge sign] {$+$} (z);
+        \draw[path edge] (z) -- node[edge sign] {$-$} (q);
+        \node at (-.70,-1.77) {$d_\sigma(p,q)=|1-1|=0$};
+      \else
+        \node[named A] (z) at ( 2.46,0) {$z$};
+        \node[named B] (q) at (-2.46,0) {$q$};
+        \draw[twig] (v) -- node[edge sign] {$+$} (z);
+        \draw[path edge] (p) -- node[edge sign] {$-$} (u);
+        \draw[path edge] (u) -- node[edge sign] {$-$} (q);
+        \node at (0,-1.77) {$d_\tau(p,q)=|{-1}-1|=2$};
+      \fi
+    \end{scope}
+  }
+  \draw[-{Stealth[length=5pt]},semithick] (2.55,0) -- (3.71,0);
+\end{tikzpicture}
+\caption{The comparison at $uv$ preserves the bipartition. The heavy
+path joins $p$ and $q$. Moving $z$ to $v$ and $q$ to $u$ increases
+the cost of exactly three pairs, $\{p,q\}$, $\{u,z\}$ and $\{r,z\}$,
+by two each. Thus $W_\sigma(T)=24$ and the displayed signing $\tau$
+of $D_{3,3}$ has cost $F(2,1)=30$.}
+\label{fig:compare}
+\end{figure}
+
+We compute the savings relative to the comparison double star.
+\begin{itemize}
+\item For odd pairs on the same side the total saving is
+$2(G_u+G_v)$ by definition.
+\item Each even nonroot vertex costs zero against its own root
+instead of two. Two even nonroot vertices on opposite sides cost one
+instead of three. On the same side their comparison cost is two, and
+their actual cost is at most two by \eqref{eq:height}, with cost zero
+in different branches. These pairs save at least $2(C+D+CD+J)$.
+\item For an even nonroot vertex $z$ on the $u$-side, the cost to
+all odd vertices on that side is $a+2M_z$ by \eqref{eq:mixed}.
+In the double star $z$ is a positive leaf at $v$, so its cost to the
+same vertices is $a+2x$. Since $M_z\le x$, there is no increase.
+The same argument applies on the $v$-side.
+\item The remaining costs agree. For example, an odd vertex $i$
+and an even nonroot vertex on the opposite side cost $|h(i)+1|$ in
+both trees. For two odd vertices on opposite sides the cost in both
+trees is $|h(i)+1+h(j)|$.
+\end{itemize}
+It follows that
+\begin{equation}\label{eq:before}
+ W_\sigma(T)\le F(X,Y)-2(G_u+G_v+C+D+CD+J).
+\end{equation}
+
+We now choose the heights. By \eqref{eq:cost}, $F/2$ is a monic
+quadratic in each variable separately. Apply
+Corollary~\ref{cor:quadratic} first to $F(\,\cdot\,,Y_0)/2$ on the
+$u$-side. With the resulting count $X$ fixed, apply it to
+$F(X,\,\cdot\,)/2$ on the $v$-side. We obtain successively
+\[
+ F(X,Y_0)-2G_u\le F(X_0,Y_0),\qquad
+ F(X,Y)-2G_v\le F(X,Y_0).
+\]
+The second choice preserves $G_u$. Combining both bounds with
+\eqref{eq:before} gives~\eqref{eq:edge}.
+\end{proof}
+
+\begin{corollary}\label{cor:large}
+If some edge satisfies $a,b\ge K$, then $W_*(T)\le\lfloor H_n\rfloor$,
+with equality only for a balanced double star.
+\end{corollary}
+
+\begin{proof}
+Take $X_0=Y_0=K$ in \eqref{eq:edge}. Since $Q_n(K,K)\le1/3$,
+\eqref{eq:cost} gives
+\[
+ W_*(T)\le H_n-\frac{(A-B)^2}{4}-2(C+D+CD+J).
+\]
+Since $H_n-\lfloor H_n\rfloor<1$, equality with $\lfloor H_n\rfloor$
+requires $C=D=0$ and $|A-B|\le1$. Neither side then has a vertex at
+distance two from its root. All nonroot vertices are therefore leaves,
+and their populations $B-1,A-1$ differ by at most one.
+\end{proof}
+
+\section{Choosing the edge or the root}\label{sec:orientation}
+
+Suppose $n\ge6$ and $T$ is not a star. Both color classes then have
+at least two vertices. We seek an edge satisfying
+Corollary~\ref{cor:large}. Viewed from $u$, the number $b$ in
+that corollary counts vertices of the same color as $u$ in the
+branch toward $v$. This suggests directing an arrow toward any
+branch with at least $K$ such vertices. The second rule below ensures
+that at a vertex without an outgoing arrow the opposite color class
+can be split nearly evenly by taking whole branches.
+
+More precisely, at each vertex call its own color class $\mathcal A$
+and the other $\mathcal B$, of sizes $A$ and $B$. Let $A_i,B_i$
+be their populations in the branches obtained by deleting the vertex.
+Set $m=K-1$ and apply the following rules in order.
+
+\begin{enumerate}
+\item If some $A_i\ge K$, draw an arrow to the neighbor in any such
+branch. Call this an arrow of type~1.
+\item Otherwise, if some $B_i>2B/3$, draw an arrow to the neighbor in
+that branch. Call this an arrow of type~2.
+\item Otherwise, leave the vertex without an outgoing arrow.
+\end{enumerate}
+
+\begin{lemma}\label{lem:sink}
+If a vertex has no outgoing arrow, then $W_*(T)\le\lfloor H_n\rfloor$.
+Equality is possible only for $n=7$ and $T\cong D_{1,4}$.
+\end{lemma}
+
+\begin{proof}
+Root the tree at the given vertex. Assign height zero to vertices in
+$\mathcal A$ and a common height $\epsilon_i\in\{-1,1\}$ to the vertices
+of $\mathcal B$ in branch $i$. Thus edge signs alternate down each
+branch. Choose the $\epsilon_i$ to minimize
+$\delta=|\sum_i\epsilon_i B_i|$ and negate them all if necessary
+to make the sum nonnegative. The numbers of vertices at heights
+$1$ and $-1$ are then $B_\pm=(B\pm\delta)/2$.
+
+By \eqref{eq:height} every opposite-color pair costs one. Pairs in
+$\mathcal A$ cost at most two within a branch and zero otherwise.
+Pairs in $\mathcal B$ cost at most two when their heights agree and
+zero otherwise. Hence
+\begin{align}
+ W_\sigma(T)&\le AB+2\sum_i\binom{A_i}{2}
+               +2\binom{B_+}{2}+2\binom{B_-}{2}\notag\\
+       &=AB+\frac{B^2+\delta^2}{2}+\sum_i A_i^2-n+1=:U .
+       \label{eq:sink}
+\end{align}
+Since the root has no outgoing arrow, $B_i\le2B/3$ for every $i$.
+There is a subcollection of branches with total $\mathcal B$-population
+in $[B/3,2B/3]$. A single branch in that interval suffices. Otherwise
+every $B_i<B/3$, so the first partial sum reaching $B/3$ is less
+than $2B/3$. Giving this subcollection one sign and its complement
+the other shows that $\delta\le B/3$. Also $A_i\le m$ for all $i$,
+so
+\[
+ \sum_i A_i^2\le(A-1)\min\{m,A-1\}.
+\]
+
+We first show that $U\le H_n$. For $A\ge n/3$, use $m\le n/3-1$ in
+\eqref{eq:sink} and substitute $B=n-A$ to obtain
+\[
+ H_n-U\ge\frac{(4A-n)^2}{36}+A-\frac n3\ge0.
+\]
+For $2\le A\le n/3$, use $(A-1)^2$ for the sum of squares. This gives
+\[
+ H_n-U\ge\frac{n^2}{36}-\frac{2n}{3}+\frac{nA}{9}
+                      -\frac{5A^2}{9}+2A .
+\]
+The right side is concave in $A$ and its endpoint values are
+$(n-8)^2/36$ and $n^2/324$.
+
+To exclude equality after rounding, first suppose some $B_i\ge2$.
+The neighbor of the root in branch $i$ lies in $\mathcal B$.
+Its path to each of the other $B_i-1$ vertices of $\mathcal B$
+in that branch consists of an even number of alternating edges.
+Each such pair costs zero, although \eqref{eq:sink} counts two.
+Consequently
+\[
+ W_*(T)\le W_\sigma(T)\le U-2\sum_i(B_i-1)\le H_n-2 .
+\]
+
+Otherwise every $B_i=1$, since each branch contains a neighbor of the
+root. Now $\delta\le1$. Using $\sum_i A_i^2\le(A-1)(n/3-1)$ in
+\eqref{eq:sink} and completing the square gives
+\[
+ H_n-U\ge\frac{(n-2(A+1))^2}{12}+\frac{(A+1)^2}{6}-1.
+\]
+The right side is at least one if $A\ge3$ or if $A=2$ and $n\ge9$.
+It remains to consider $A=2$ and $6\le n\le8$. Every vertex of
+$\mathcal B$ is a neighbor of the root, and the second vertex of
+$\mathcal A$ is adjacent to exactly one of them. Thus
+$T\cong D_{1,n-3}$. Here $\sum_i A_i^2=1$ and $\delta$ is zero or one
+according as $B$ is even or odd. Substitution gives
+$U=B+\lceil B^2/2\rceil$, with values $12,18,24$ for $n=6,7,8$,
+respectively. The corresponding values of $\lfloor H_n\rfloor$ are
+$13,18,26$, leaving only $D_{1,4}$ at order seven.
+\end{proof}
+
+\subsection*{Mutual arrows}
+If every vertex has an outgoing arrow, following arrows eventually
+produces a directed cycle. Since the underlying graph is a tree,
+this cycle consists of two opposite arrows on one edge $uv$. Use the
+notation of Section~\ref{sec:edge}, with $u$ in the class of size $A$
+and $v$ in the class of size $B$.
+
+The two arrows must have the same type. Indeed, if $u$ points to $v$
+by rule~1, the $v$-side contains $b\ge K$ vertices of the color of
+$u$. If $v$ points to $u$ by rule~2, the $u$-side contains more
+than $2A/3$ vertices of that color. This implies
+$b<A/3\le(n-2)/3\le K$, a contradiction. Interchanging the endpoints
+handles the reverse case. Two arrows of type~1 give $a,b\ge K$,
+so Corollary~\ref{cor:large} applies. Figure~\ref{fig:arrows}
+illustrates both possibilities for the same class sizes.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[tree diagram]
+  \begin{scope}
+    \foreach \side/\nearclass/\farclass in {-1/B/A,1/A/B}{
+      \begin{scope}[xscale=\side]
+        \foreach \y in {-1.05,-.35,.35,1.05}{
+          \draw[twig] (.74,0) -- (1.86,\y);
+        }
+        \foreach \y in {-1.05,1.05}{
+          \draw[twig] (1.86,\y) -- (2.92,\y) node[dot \farclass] {};
+        }
+        \foreach \y in {-1.05,-.35,.35,1.05}
+          \node[dot \nearclass] at (1.86,\y) {};
+      \end{scope}
+    }
+    \node at (0,-1.59) {Type~1\qquad $a=b=4,\quad C=D=2$};
+  \end{scope}
+  \begin{scope}[xshift=7.35cm]
+    \foreach \side/\nearclass/\farclass in {-1/B/A,1/A/B}{
+      \begin{scope}[xscale=\side]
+        \foreach \row in {-1,1}{
+          \begin{scope}[yscale=\row]
+            \draw[twig] (.74,0) -- (1.86,.67);
+            \draw[twig] (2.92,.24) -- (1.86,.67) -- (2.92,1.10);
+            \node[dot \nearclass] at (1.86,.67) {};
+            \node[dot \farclass] at (2.92,.24) {};
+            \node[dot \farclass] at (2.92,1.10) {};
+          \end{scope}
+        }
+      \end{scope}
+    }
+    \node at (0,-1.59) {Type~2\qquad $a=b=2,\quad C=D=4$};
+  \end{scope}
+  \foreach \shiftx in {0,7.35}{
+    \begin{scope}[xshift=\shiftx cm]
+      \node[dot A,label=above:$u$] (u) at (-.74,0) {};
+      \node[dot B,label=above:$v$] (v) at ( .74,0) {};
+      \draw[mutual] (u) -- (v);
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{Mutual arrows at $uv$ for $n=14$, $A=B=7$ and $K=4$.
+On the left, each endpoint sees four vertices of its own color
+across $uv$. On the right, no branch at either endpoint contains
+more than two vertices of its own color, but five vertices of the
+opposite color lie across $uv$, and $5>2\cdot7/3$. Only the arrows
+at $u$ and $v$ are shown.}
+\label{fig:arrows}
+\end{figure}
+
+\begin{lemma}\label{lem:two}
+If the arrows along $uv$ are both of type~2, then $W_*(T)\le H_n-2$.
+\end{lemma}
+
+\begin{proof}
+The two type~2 conditions give $a<B/3$ and $b<A/3$, so $a,b\le m$.
+Since neither endpoint had a type~1 choice, every $C_i,D_i$ is also
+at most $m$.
+
+For nonnegative parts $c_i\le m$ of total size $S$, we claim that
+\begin{equation}\label{eq:parts}
+ \sum_{i<j}c_ic_j\ge m(S-m)_+,\qquad z_+=\max(z,0).
+\end{equation}
+To see this, append a part $c$ to parts of total size $s$. The sum on
+the left increases by $cs$. For $s\ge m$ this is at least $cm$. For
+$s<m$ we have $cs-m(s+c-m)=(m-s)(m-c)\ge0$. Together with
+nonnegativity this proves \eqref{eq:parts} by induction.
+Applying it to the parts $b,C_1,C_2,\ldots$ and $a,D_1,D_2,\ldots$
+and using \eqref{eq:classes} gives
+\begin{equation}\label{eq:spread}
+ bC+J_C\ge m(A-K)_+,\qquad aD+J_D\ge m(B-K)_+.
+\end{equation}
+
+Apply Proposition~\ref{prop:edge} with $X_0=a$ and $Y_0=b$.
+Using $a+b=n-2-C-D$ and \eqref{eq:classes} in \eqref{eq:cost}, we get
+\begin{align*}
+ W_*(T)
+ &\le F(a,b)-2(C+D+CD+J)\\
+ &=n^2-3n+4-AB-2\bigl(bC+J_C+aD+J_D\bigr).
+\end{align*}
+Thus \eqref{eq:spread} gives $12(H_n-W_*(T))\ge L(A)$, where
+$B=n-A$ and
+\begin{equation}\label{eq:L}
+ L(A)=-5n^2+12AB+16n-24
+       +24(K-1)\bigl[(A-K)_++(B-K)_+\bigr].
+\end{equation}
+By symmetry take $2\le A\le n/2$. On $[K,n/2]$ the sum of the
+positive parts is constant and $AB=A(n-A)$ is nondecreasing.
+On $[2,K]$ we have
+\[
+ L(A)-L(2)=12(A-2)(n-A-2K)\ge0,
+\]
+since $n\ge3K$. The minimum is therefore $L(2)$. Substituting the
+three possible residues of $n$ in \eqref{eq:L} gives
+\[
+ L(2)=
+ \begin{cases}
+ 3K^2+24K-24 & \text{if }n=3K,\\
+ 3K^2+18K-13 & \text{if }n=3K+1,\\
+ 3K^2+12K-12 & \text{if }n=3K+2 .
+ \end{cases}
+\]
+Each expression is at least $24$ for $K\ge2$, proving
+$H_n-W_*(T)\ge2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Lemma~\ref{lem:witness} gives the asserted values for the balanced
+double star, the star, and $D_{1,4}$. For a nonstar on five vertices,
+take an edge with neither endpoint a leaf, for instance an internal
+edge of a longest path. It has $a,b\ge1=K$, so
+Corollary~\ref{cor:large} applies.
+
+For a nonstar on at least six vertices, apply the arrow rules.
+If a vertex has no outgoing arrow, Lemma~\ref{lem:sink} gives the bound
+and allows equality only for $D_{1,4}$. Otherwise a mutual edge
+exists. Two type~1 arrows force a balanced double star in the equality
+case by Corollary~\ref{cor:large}, and two type~2 arrows exclude
+equality by Lemma~\ref{lem:two}. These cases exhaust all trees.
+For $n\ge8$ only the balanced double star remains. Its leaf counts
+are determined up to interchange by their sum $n-2$, proving uniqueness
+up to isomorphism.
+\end{proof}
+
+\section*{Formal verification}
+Theorem~\ref{thm:main} and the classification for $n<5$ have been
+verified in Lean~4. The
+\href{https://github.com/jamesyc/proofs/tree/185af483f47172b504de96134aecc8beb050949f/Spiro}
+{formalization on GitHub} sums over ordered pairs and therefore uses
+$2W_\sigma(T)$. It does not cover the lower-bound results cited in
+Corollary~\ref{cor:resolution}.
+
+\subsection*{Disclosure}
+The author used OpenAI's ChatGPT to generate the proof and its
+Lean formalization and to draft and review the manuscript.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{Guo}
+S.~Guo, W.~Wang and C.~Wang,
+\href{https://doi.org/10.1016/j.amc.2022.127577}
+{\emph{Disproof of a conjecture on the minimum Wiener index of signed trees}},
+Appl. Math. Comput. \textbf{439} (2023), 127577.
+\href{https://arxiv.org/abs/2208.01984}{arXiv:2208.01984}.
+
+\bibitem{Orden}
+T.~S.~Orden, \emph{Spiro's lower bound for the signed Wiener index of
+trees holds exactly up to 29 vertices}, preprint, 2026,
+\href{https://aixiv.online/abs/2612.05118}{aiXiv:2612.05118}.
+Programs, certificates and outputs,
+\href{https://doi.org/10.5281/zenodo.24095621}{doi:10.5281/zenodo.24095621}.
+
+\bibitem{Spiro}
+S.~Spiro,
+\href{https://doi.org/10.1016/j.amc.2021.126755}
+{\emph{The Wiener index of signed graphs}},
+Appl. Math. Comput. \textbf{416} (2022), 126755.
+\href{https://arxiv.org/abs/2106.11869v1}{arXiv:2106.11869v1}.
+
+\bibitem{Weisstein}
+E.~W.~Weisstein,
+\href{https://mathworld.wolfram.com/SpirosSigned-TreeConjecture.html}
+{\emph{Spiro's Signed-Tree Conjecture}}, MathWorld---A Wolfram Web Resource,
+accessed December 20, 2026.
+\end{thebibliography}
+\end{document}
