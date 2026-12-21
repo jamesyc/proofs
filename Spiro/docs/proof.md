@@ -1,6 +1,8 @@
 # A proof of the upper half of Spiro’s Signed-Tree Conjecture
 
-Working proof, December 15, 2026 (Pacific). Independently reviewed within the research team; not externally reviewed.
+James Chang · Working proof, revised December 20, 2026 (Pacific).
+
+The bound, attainment, and classification of maximizers have received internal review and are covered by the [Lean formalization](../Solution.lean). The manuscript has not received external review.
 
 For a finite tree \(T\) and an edge signing \(\sigma:E(T)\to\{-1,1\}\), let
 \[
@@ -10,18 +12,22 @@ W_\sigma(T)=\sum_{\{u,v\}\subseteq V(T)}
 \]
 where the outer sum is over distinct unordered vertex pairs.
 
+Write \(D_{p,q}\) for the double star formed by attaching \(p\) and \(q\) leaves to the two endpoints of an edge. It is **balanced** if \(|p-q|\le1\). We allow zero leaves on one side, so \(D_{0,n-2}\) is the star.
+
 **Theorem.** For every \(n\ge5\),
 \[
 \max_{|V(T)|=n} W_*(T)=
  \left\lfloor\frac{7n^2-20n+24}{12}\right\rfloor.
 \]
-A double star with its two leaf populations differing by at most one attains the maximum. Thus the upper half of [Spiro’s conjecture](https://arxiv.org/abs/2106.11869) holds. The lower half is false by [Guo, Wang, and Wang](https://arxiv.org/abs/2208.01984). The proof below does not use tree enumeration.
+The balanced double star attains the maximum. **For \(n\ge8\) it is the unique maximizer up to isomorphism.** The only additional maximizers are the star for \(n=5,6,7\) and \(D_{1,4}\) for \(n=7\).
 
-The main step is a signing lemma: when a branch cannot realize a prescribed sign count exactly, it can compensate for the squared discrepancy by saving on pairs inside that branch.
+This proves the upper half of [Spiro’s conjecture](https://arxiv.org/abs/2106.11869). The lower half is false by [Guo, Wang, and Wang](https://arxiv.org/abs/2208.01984). The proof below does not use tree enumeration.
+
+The main step is a signing lemma. When a branch cannot realize a prescribed sign count exactly, it can compensate for the squared discrepancy by saving on pairs inside that branch. To exclude equality after rounding, we will show that every tree outside the stated list saves at least one full unit below the unrounded bound.
 
 ## 1. Targeted signings of a rooted tree
 
-Start with a rooted tree with its vertices divided into two colors, called **even** and **odd**. In this lemma the root can have either color. Assign height \(0\) to the even vertices and height \(+1\) or \(-1\) to the odd vertices. Sign an edge from parent to child by the height of the child minus the height of the parent. This is always \(+1\) or \(-1\). For vertices \(i,j\) the signed path sum is \(h(i)+h(j)-2h(w)\), where \(w\) is their lowest common ancestor.
+Start with a properly two-colored rooted tree and call the colors **even** and **odd**. In this lemma the root can have either color. Assign height \(0\) to the even vertices and height \(+1\) or \(-1\) to the odd vertices. Sign an edge from parent to child by the height of the child minus the height of the parent. This is always \(+1\) or \(-1\). For vertices \(i,j\) the signed path sum is \(h(i)+h(j)-2h(w)\), where \(w\) is their lowest common ancestor.
 
 Let \(a\) be the number of odd vertices, \(x\) the number of positively signed heights among them, and \(G\) the following sum over unordered pairs of distinct odd vertices with odd lowest common ancestor: add \(+1\) if both heights match the ancestor’s, and \(-1\) otherwise. For an even vertex \(y\), let \(M_y\) count the odd vertices whose lowest common ancestor with \(y\) is odd and whose height is opposite to that ancestor’s.
 
@@ -34,9 +40,9 @@ In addition, one may require \(x\le a/2\) if \(r\le a/2\).
 
 *Proof.* Induct on the subtree size. If \(a=0\) or \(1\), choose a nearest integer to \(r\) for \(x\), breaking an \(a=1\) tie toward \(0\). There are no distinct odd pairs, and \(M_y=0\), since any odd ancestor of an odd vertex is that vertex itself.
 
-Simultaneously reversing the nonzero heights preserves \(G\) and all \(M_y\). It exchanges \(x\) with \(a-x\), so it reduces the squared error if \(r\le a/2\) but \(x>a/2\). Thus we can assume \(r\le a/2\); a result for \(r>a/2\) follows by complementing the result for \(a-r\).
+Simultaneously reversing the nonzero heights preserves \(G\) and all \(M_y\). It exchanges \(x\) with \(a-x\), so it cannot increase the squared error if \(r\le a/2\) but \(x>a/2\). Thus we can assume \(r\le a/2\). A result for \(r>a/2\) follows by complementing the result for \(a-r\).
 
-If the root is even, distribute the target \(r\) among the children in order, filling whole child subtrees until at most one child receives a target strictly between zero and its odd population. Give the other children uniform heights of the appropriate sign. There is no cross-child contribution to \(G\) or to any \(M_y\). The one partial child has the same fractional target part as \(r\), and its error is the global error. Apply induction and, if necessary, reverse the whole subtree to meet \(x\le a/2\).
+If the root is even, distribute the target \(r\) among the children in order, filling whole child subtrees so that at most one child receives a target strictly between zero and its odd population. In each subtree with target zero or its full odd population, give all odd vertices the corresponding uniform sign. There is no cross-child contribution to \(G\) or to any \(M_y\). If no child receives a partial target, then \(x=r\), \(G\ge0\), and every \(M_y=0\), as required. Otherwise the partial target has the same fractional part as \(r\), and the error in that child is the global error. Apply induction to that child and, if necessary, reverse the whole subtree to meet \(x\le a/2\).
 
 If the root is odd, make its height negative. Partition the \(a\) odd vertices by child subtree and the singleton root, and let \(m_0\) be the largest part size. If \(m_0\le a-r\), make all odd heights negative. The cross-part pairs, all with odd ancestor at the root, number at least \(a(a-m_0)/2\ge ar/2\ge r^2\), and every \(M_y=0\).
 
@@ -91,7 +97,12 @@ Write \(H_n=(7n^2-20n+24)/12\). Since \(AB=(n^2-(A-B)^2)/4\), it suffices to fin
 \min Q\le \frac13+\frac{(A-B)^2}{8}+C+D+CD+J.
 \tag{4}
 \]
-In particular this holds if \(a,b\ge K:=\lfloor n/3\rfloor\), by taking \(X=Y=K\): \(|K-k|\le1/3\).
+
+**Edges with \(a,b\ge K:=\lfloor n/3\rfloor\).** Take \(X=Y=K\). Since \(|K-k|\le1/3\), we have \(Q(K-k,K-k)\le1/3\), so (3) gives
+\[
+W_*(T)\le H_n-\frac{(A-B)^2}{4}-2(C+D+CD+J).
+\]
+Equality with \(\lfloor H_n\rfloor\) therefore requires \(C=D=0\) and \(|A-B|\le1\). With no vertices at distance two from either root on its own side, every noncenter vertex is a leaf adjacent to its root. The leaf populations are \(B-1,A-1\), so this is a balanced double star.
 
 ## 3. Choosing an edge or finding a good root
 
@@ -101,17 +112,26 @@ Suppose \(n\ge6\) and \(T\) is not a star. Both global color sizes are at least 
 2. Otherwise, if some \(B_i>2B/3\), direct an arrow into that branch.
 3. Otherwise, leave the vertex without an arrow.
 
-**Vertex without an arrow.** Alternate signs down each branch, choosing its initial sign independently. Write \(\delta=\min|\sum_i \pm B_i|\). Each opposite-color pair contributes \(1\). Same-root-color pairs can contribute \(2\) only inside one branch. The \(B\)-color pairs contribute at most \(2\) when their branch signs agree (including when both are in the same branch), and zero otherwise. Hence
+**Vertex without an arrow.** Root the tree there and alternate signs down each branch, choosing its initial sign independently. Write \(\delta=\min|\sum_i \pm B_i|\). Each opposite-color pair contributes \(1\). Pairs of \(A\)-vertices cost at most \(2\) within a branch and zero otherwise. Pairs of \(B\)-vertices cost at most \(2\) when their branch signs agree (including within a single branch), and zero otherwise. Choose signs attaining \(\delta\). The two groups of \(B\)-vertices then have sizes \(B_\pm=(B\pm\delta)/2\), giving
 \[
-W_*(T)\le AB+\frac{B^2+\delta^2}{2}+\sum A_i^2-n+1.
+W_*(T)\le AB+2\sum_i\binom{A_i}{2}+2\binom{B_+}{2}+2\binom{B_-}{2}
+=AB+\frac{B^2+\delta^2}{2}+\sum_i A_i^2-n+1=:U.
 \]
-Here \(\delta\le B/3\): if some \(B_i\in[B/3,2B/3]\), take it as one part; otherwise accumulate terms of size at most \(B/3\) until reaching that interval. Also \(\sum A_i^2\le (A-1)\min(m,A-1)\). The resulting bound is at most \(H_n\). Indeed, for \(A\ge n/3\) use \(m\le n/3-1\); the difference from \(H_n\) is at least \((4A-n)^2/36+A-n/3\). For \(2\le A\le n/3\), use \((A-1)^2\) for the sum of squares; the difference is at least
+We have \(\delta\le B/3\). If some \(B_i\in[B/3,2B/3]\), take it as one part. Otherwise accumulate terms of size at most \(B/3\) until reaching that interval. Also \(\sum A_i^2\le (A-1)\min(m,A-1)\). These estimates give \(U\le H_n\). Indeed, for \(A\ge n/3\) use \(m\le n/3-1\) to get \(H_n-U\ge (4A-n)^2/36+A-n/3\). For \(2\le A\le n/3\), use \((A-1)^2\) for the sum of squares to get
 \[
-n^2/36-2n/3+nA/9-5A^2/9+2A.
+H_n-U\ge n^2/36-2n/3+nA/9-5A^2/9+2A.
 \]
-This is concave in \(A\), with endpoint values \((n-8)^2/36\) and \(n^2/324\).
+The right side is concave in \(A\), with endpoint values \((n-8)^2/36\) and \(n^2/324\).
 
-**Every vertex has an arrow.** Following arrows in a finite tree leads to an edge with mutual arrows. The two arrows cannot be of different types. For example, if the \(A\)-vertex’s arrow is type 1, the other side contains at least \(K\) vertices of color \(A\). If the \(B\)-vertex’s arrow toward it is type 2, the \(A\)-vertex’s side contains more than \(2A/3\), so the \(B\)-vertex’s side contains less than \(A/3\le (n-2)/3\le K\), a contradiction. If both arrows are type 1, then \(a,b\ge K\) in the notation of Section 2 and we are done.
+If any \(B_i\ge2\), pair the root’s neighbor in that branch with another \(B\)-vertex there. The estimate \(U\) counts \(2\) for this pair, but the path goes straight down the branch for an even number of alternating edges, so its cost is zero. Thus \(W_*(T)\le H_n-2\).
+
+Otherwise every \(B_i=1\), so \(\delta\le1\). Using \(\sum A_i^2\le(A-1)(n/3-1)\) and completing the square gives
+\[
+H_n-U\ge \frac{(n-2(A+1))^2}{12}+\frac{(A+1)^2}{6}-1.
+\]
+This is at least \(1\) if \(A\ge3\), or if \(A=2\) and \(n\ge9\). In the remaining cases \(A=2\), so the sole other \(A\)-vertex is at distance two from the root and all \(B\)-vertices are neighbors of the root. Thus \(T=D_{1,n-3}\). Here \(\sum A_i^2=1\) and \(\delta=B\bmod 2\), giving \(U=B+\lceil B^2/2\rceil\). For \(n=6,7,8\) these values are \(12,18,24\), respectively, while the floors are \(13,18,26\). Only \(D_{1,4}\) at \(n=7\) can tie.
+
+**Every vertex has an arrow.** Following arrows in a finite tree leads to an edge with mutual arrows. The two arrows cannot be of different types. For example, if the \(A\)-vertex’s arrow is type 1, the other side contains at least \(K\) vertices of color \(A\). If the \(B\)-vertex’s arrow toward it is type 2, the \(A\)-vertex’s side contains more than \(2A/3\), so the \(B\)-vertex’s side contains less than \(A/3\le (n-2)/3\le K\), a contradiction. If both arrows are type 1, then \(a,b\ge K\), so Section 2 allows equality only for a balanced double star.
 
 Finally, if both arrows are type 2, then \(a<B/3,\ b<A/3\), so \(a,b\le m\). Further, \(C_i,D_i\le m\) because neither vertex had a type 1 choice. Write \(J_C=\sum_{i<j}C_iC_j\) and similarly \(J_D\). Then \(J_C\ge m(C-m)\): this is trivial if \(C\le m\), follows from \(\sum C_i^2\le m C\) if \(C\ge2m\), and for \(m<C<2m\) follows by concentrating the masses into \(m,C-m\) to maximize their sum of squares. Also \(J_C\ge0\). These imply
 \[
@@ -125,13 +145,13 @@ Take \(X=a,Y=b\) in (4). Direct expansion gives
 Q(a-k,b-k)-C-D-CD-J
  =\frac{(n-1)^2}{3}-AB+1-bC-aD-J.
 \]
-By the preceding inequalities, (4) follows if
+By the preceding inequalities, the right side of (4) minus its left side is at least
 \[
--\frac{5n^2}{24}+\frac{AB}{2}+\frac{2n}{3}-1
- +(K-1)\big[(A-K)_++(B-K)_+\big]\ge0 .
+L:=-\frac{5n^2}{24}+\frac{AB}{2}+\frac{2n}{3}-1
+ +(K-1)\big[(A-K)_++(B-K)_+\big].
 \tag{5}
 \]
-For fixed \(n\) this is symmetric and piecewise concave as a function of \(A\in[2,n-2]\), since \(B=n-A\). On \([2,n/2]\) the only possible interior breakpoint is \(K\); it suffices to test \(A=2,K,n/2\), and the last value is at least the value at \(K\) because the positive-part sum is constant on \([K,n/2]\) while \(AB\) increases. For \(n=3K+r\), the values of 24 times the left side of (5) are:
+For fixed \(n\) this is symmetric and piecewise concave as a function of \(A\in[2,n-2]\), since \(B=n-A\). On \([2,n/2]\) the only possible interior breakpoint is \(K\). It suffices to test \(A=2,K,n/2\), and the last value is at least the value at \(K\) because the positive-part sum is constant on \([K,n/2]\) while \(AB\) increases. For \(n=3K+r\), the table gives \(24L\).
 
 | \(r\) | \(A=2\) | \(A=K\) |
 |---:|---:|---:|
@@ -139,10 +159,31 @@ For fixed \(n\) this is symmetric and piecewise concave as a function of \(A\in[
 | 1 | \(3K^2+18K-13\) | \(3K^2+30K-37\) |
 | 2 | \(3K^2+12K-12\) | \(3K^2+36K-60\) |
 
-All are positive for \(K\ge2\). This proves the upper bound for nonstars with \(n\ge6\).
+Each entry is at least \(24\) for \(K\ge2\). Hence \(L\ge1\), and the factor of \(2\) in (3) gives \(W_*(T)\le H_n-2\).
 
-For a star, splitting its leaf signs as evenly as possible gives \(W_*=\lceil(n-1)^2/2\rceil\). This is at most \(H_n\) for \(n\ge6\), since \(H_n-((n-1)^2+1)/2=(n-2)(n-6)/12\). For \(n=5\) a star has index \(8=\lfloor H_5\rfloor\). Any nonstar on five vertices has an edge with neither endpoint a leaf, so \(a,b\ge1=K\) for that edge and (4) applies. Integrality gives the claimed floor. For \(2\le n\le4\) every tree is itself a double star if zero leaves on one side are allowed.
+**Five vertices.** Any nonstar on five vertices has an edge with neither endpoint a leaf. For this edge \(a,b\ge1=K\), so Section 2 again gives the bound and forces balance in the equality case.
 
-## 4. Attainment
+## 4. Attainment and the small orders
 
-For the balanced double star, \(AB=\lfloor n^2/4\rfloor\), and (1) is exact for every signing after a possible global sign reversal to make the bridge positive. The box contains \(X=Y=K\) for \(n\ge5\). If \(k\) is integral the minimum of \(Q\) is \(0\). Otherwise it is \(1/3\): the nearest choice \(X=Y=K\) attains it; to do better each coordinate would have absolute value less than \(1\) since \(Q(s,t)\ge 3s^2/4,\ 3t^2/4\). The remaining possibilities have coordinates in \(\{-1/3,2/3\}\) or \(\{-2/3,1/3\}\), and each gives at least \(1/3\). Thus the resulting integer index differs downward from \(H_n\) by at most \(2/3+1/4<1\). It equals \(\lfloor H_n\rfloor\), as required. \(\square\)
+**Balanced double stars.** On any double star, (1) is exact for every signing after a possible global sign reversal to make the bridge positive. For the balanced double star, \(AB=\lfloor n^2/4\rfloor\) and both leaf populations are at least \(K\) for \(n\ge5\). The choice \(X=Y=K\) minimizes \(Q\). Indeed, for integers \(s=X-K,\ t=Y-K\),
+\[
+Q(X-k,Y-k)-Q(K-k,K-k)=Q(s,t)+(3K-n+1)(s+t)
+\]
+is an integer. It cannot be negative since \(Q\ge0\) and \(Q(K-k,K-k)\le1/3\). Thus
+\[
+0\le H_n-W_*(T)
+=\frac{n^2}{4}-\left\lfloor\frac{n^2}{4}\right\rfloor
+ +\frac23-2Q(K-k,K-k)\le\frac14+\frac23<1.
+\]
+Integrality gives \(W_*(T)=\lfloor H_n\rfloor\).
+
+**The extra double star at seven vertices.** For \(D_{1,4}\), take \(X\) on the one-leaf side. Here \(k=2\) and \(X\le1\), so the positive definite form \(Q(X-2,Y-2)\) takes positive integer values. It equals \(1\) at \((X,Y)=(1,2)\). Formula (1) gives \(W_*=6+2\cdot5+2=18=\lfloor H_7\rfloor\).
+
+**Stars.** Only pairs of leaves with equal signs contribute beyond the \(n-1\) edges. Splitting the leaf signs as evenly as possible therefore minimizes the index, giving \(W_*=\lceil(n-1)^2/2\rceil\). For \(n=5,6,7\) this gives \(8,13,18\), respectively, all equal to \(\lfloor H_n\rfloor\). For \(n\ge8\),
+\[
+H_n-W_*\ge H_n-\frac{(n-1)^2+1}{2}
+=\frac{(n-2)(n-6)}{12}\ge1.
+\]
+This completes the classification. \(\square\)
+
+**Orders below five.** For \(n=1,2,3\) there is only one tree up to isomorphism, with index \(0,1,2\), respectively. These values agree with \(\lfloor H_n\rfloor\). At \(n=4\) the star has index \(5\). The path has index \(4\), since the three edges and the path of length three each cost at least \(1\), and alternating signs attain this lower bound. The star is therefore the unique maximizer at four vertices. Since \(\lfloor H_4\rfloor=4\), \(n=4\) is the only positive integer for which the floor formula fails to give the maximum.

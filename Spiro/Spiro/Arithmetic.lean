@@ -52,7 +52,7 @@ theorem balanced_lower {n A B : Int} (h : A+B = n)
 
 theorem forward_upper {n A B K : Int} (h : A+B = n)
     (h₁ : 3*K ≤ n) (h₂ : n ≤ 3*K+2) :
-    12 * cost n A B K K ≤ numerator n := by
+    12 * cost n A B K K + 3*(A-B)^2 ≤ numerator n := by
   have hi := cost_identity h K K
   dsimp only at hi
   have hq : (3*K-(n-1))^2 + (3*K-(n-1))*(3*K-(n-1)) + (3*K-(n-1))^2 ≤ 3 := by
@@ -125,51 +125,48 @@ theorem append_part {m C b j : Int} (hC : 0 ≤ C) (hb : 0 ≤ b)
 
 /-- Endpoint A = 2 in the reverse orientation. -/
 theorem reverse_two {n k : Int} (hk : 2 ≤ k) (h₁ : 3*k ≤ n) (h₂ : n ≤ 3*k+2) :
-    0 ≤ -5*n^2 + 12*2*(n-2) + 16*n - 24 + 24*(k-1)*(n-2-k) := by
-  have h₀ := Int.sq_nonneg k
+    12 ≤ -5*n^2 + 12*2*(n-2) + 16*n - 24 + 24*(k-1)*(n-2-k) := by
+  have h₀ : 4 ≤ k^2 := by
+    have := Int.mul_nonneg (show 0 ≤ k-2 by omega) (show 0 ≤ k+2 by omega)
+    have : k^2 = (k-2)*(k+2)+4 := by grind
+    omega
   have h₃ := Int.mul_nonneg (show 0 ≤ 2-(n-3*k) by omega) (show 0 ≤ k by omega)
   have h₄ := Int.mul_nonneg (show 0 ≤ n-3*k by omega) (show 0 ≤ 16-5*(n-3*k) by omega)
   have hi : -5*n^2 + 12*2*(n-2) + 16*n - 24 + 24*(k-1)*(n-2-k) =
       3*k^2 + 12*(k-2) + 6*((2-(n-3*k))*k) + (n-3*k)*(16-5*(n-3*k)) := by grind
   omega
 
-theorem reverse_ordered {n k A B p q : Int} (hn : 5 ≤ n) (hab : A+B = n)
+theorem reverse_ordered {n k A B p q : Int} (hn : 6 ≤ n) (hab : A+B = n)
     (ha : 2 ≤ A) (ho : A ≤ B) (h₁ : 3*k ≤ n) (h₂ : n ≤ 3*k+2)
     (hp : 0 ≤ p) (hp' : 2*(k-1)*(A-k) ≤ p) (hq' : 2*(k-1)*(B-k) ≤ q) :
-    0 ≤ -5*n^2 + 12*A*B + 16*n - 24 + 12*(p+q) := by
-  by_cases hk : 2 ≤ k
-  · have hb := reverse_two hk h₁ h₂
-    have hB : B = n - A := by omega
-    subst B
-    have hstep : ∀ z : Int, 2 ≤ z → z ≤ k →
-        0 ≤ -5*n^2 + 12*z*(n-z) + 16*n - 24 + 12*(2*(k-1)*(n-z-k)) := by
-      intro z hz hz'
-      have hpz := Int.mul_nonneg (show 0 ≤ z-2 by omega) (show 0 ≤ n-z-2*k by omega)
-      have hi : -5*n^2 + 12*z*(n-z) + 16*n - 24 + 12*(2*(k-1)*(n-z-k)) =
-          (-5*n^2 + 12*2*(n-2) + 16*n - 24 + 24*(k-1)*(n-2-k)) +
-          12*((z-2)*(n-z-2*k)) := by grind
-      omega
-    by_cases hc : A ≤ k
-    · have := hstep A ha hc
-      omega
-    · have hbase := hstep k hk (by omega)
-      have hxa := Int.mul_nonneg (show 0 ≤ A-k by omega) (show 0 ≤ n-A-k by omega)
-      have hi : -5*n^2 + 12*A*(n-A) + 16*n - 24 +
-            12*(2*(k-1)*(A-k)+2*(k-1)*(n-A-k)) =
-          (-5*n^2 + 12*k*(n-k) + 16*n - 24 + 12*(2*(k-1)*(n-k-k))) +
-          12*((A-k)*(n-A-k)) := by grind
-      omega
-  · have hn' : n = 5 := by omega
-    have ha' : A = 2 := by omega
-    have hb' : B = 3 := by omega
-    have hk' : k = 1 := by omega
-    subst n A B k
+    12 ≤ -5*n^2 + 12*A*B + 16*n - 24 + 12*(p+q) := by
+  have hk : 2 ≤ k := by omega
+  have hb := reverse_two hk h₁ h₂
+  have hB : B = n - A := by omega
+  subst B
+  have hstep : ∀ z : Int, 2 ≤ z → z ≤ k →
+      12 ≤ -5*n^2 + 12*z*(n-z) + 16*n - 24 + 12*(2*(k-1)*(n-z-k)) := by
+    intro z hz hz'
+    have hpz := Int.mul_nonneg (show 0 ≤ z-2 by omega) (show 0 ≤ n-z-2*k by omega)
+    have hi : -5*n^2 + 12*z*(n-z) + 16*n - 24 + 12*(2*(k-1)*(n-z-k)) =
+        (-5*n^2 + 12*2*(n-2) + 16*n - 24 + 24*(k-1)*(n-2-k)) +
+        12*((z-2)*(n-z-2*k)) := by grind
+    omega
+  by_cases hc : A ≤ k
+  · have := hstep A ha hc
+    omega
+  · have hbase := hstep k hk (by omega)
+    have hxa := Int.mul_nonneg (show 0 ≤ A-k by omega) (show 0 ≤ n-A-k by omega)
+    have hi : -5*n^2 + 12*A*(n-A) + 16*n - 24 +
+          12*(2*(k-1)*(A-k)+2*(k-1)*(n-A-k)) =
+        (-5*n^2 + 12*k*(n-k) + 16*n - 24 + 12*(2*(k-1)*(n-k-k))) +
+        12*((A-k)*(n-A-k)) := by grind
     omega
 
-theorem reverse_bound {n k A B p q : Int} (hn : 5 ≤ n) (hab : A+B = n)
+theorem reverse_bound {n k A B p q : Int} (hn : 6 ≤ n) (hab : A+B = n)
     (ha : 2 ≤ A) (hb : 2 ≤ B) (h₁ : 3*k ≤ n) (h₂ : n ≤ 3*k+2)
     (hp : 0 ≤ p) (hp' : 2*(k-1)*(A-k) ≤ p) (hq : 0 ≤ q) (hq' : 2*(k-1)*(B-k) ≤ q) :
-    0 ≤ -5*n^2 + 12*A*B + 16*n - 24 + 12*(p+q) := by
+    12 ≤ -5*n^2 + 12*A*B + 16*n - 24 + 12*(p+q) := by
   by_cases ho : A ≤ B
   · exact reverse_ordered hn hab ha ho h₁ h₂ hp hp' hq'
   · have h := reverse_ordered hn (show B+A = n by omega) hb (show B ≤ A by omega)
@@ -179,8 +176,8 @@ theorem reverse_bound {n k A B p q : Int} (hn : 5 ≤ n) (hab : A+B = n)
 
 theorem reverse_cost {n A B a b C D j l : Int} (hn : A+B = n)
     (ha : A = b+C+1) (hb : B = a+D+1)
-    (h : 0 ≤ -5*n^2 + 12*A*B + 16*n - 24 + 12*((j+2*b*C)+(l+2*a*D))) :
-    6*(2*cost n A B a b - 4*(C+D+C*D) - 2*(j+l)) ≤ numerator n := by
+    (h : 12 ≤ -5*n^2 + 12*A*B + 16*n - 24 + 12*((j+2*b*C)+(l+2*a*D))) :
+    6*(2*cost n A B a b - 4*(C+D+C*D) - 2*(j+l)) + 12 ≤ numerator n := by
   have hi : numerator n - 6*(2*cost n A B a b - 4*(C+D+C*D) - 2*(j+l)) =
       -5*n^2 + 12*A*B + 16*n - 24 + 12*((j+2*b*C)+(l+2*a*D)) := by
     subst n A B
@@ -219,18 +216,6 @@ theorem sink_bound {n A B e d w : Int} (hn : A + B = n) (ha : 2 ≤ A)
       subst n
       unfold numerator
       grind
-    omega
-
-theorem star_bound {n d w : Int} (hn : 5 ≤ n) (hd : d^2 ≤ 1)
-    (hd' : n = 5 → d = 0) (hw : w ≤ (n-1)^2 + d^2) :
-    6*w ≤ numerator n := by
-  by_cases h : n = 5
-  · rw [hd' h, h] at hw
-    rw [h]
-    unfold numerator
-    omega
-  · have hn := Int.mul_nonneg (show 0 ≤ n-2 by omega) (show 0 ≤ n-6 by omega)
-    have hi : numerator n - 6*((n-1)^2+1) = (n-2)*(n-6) := by unfold numerator; grind
     omega
 
 /-- Outside the feasible interval for the continuous optimum, choose the

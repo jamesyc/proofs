@@ -1,12 +1,12 @@
 module
-public import Spiro.EdgeComparison
+public import Spiro.Equality
 
 /-!
 # Roots with no arrow
 
 Choose whole branches for the positive heights. No mixed excess is needed.
-The same construction treats stars after splitting their unit weights as
-evenly as possible, including the five-vertex boundary.
+Branches with more than one opposite-color vertex give a strict saving.
+For unit weights we can split the branches as evenly as possible.
 -/
 @[expose] public section
 namespace Spiro
@@ -56,28 +56,49 @@ theorem other_sum (u : Fin n) :
   rw [pop_exclude h (show hue h u = !(!(hue h u)) by simp), zero_add] at hx
   exact hx.symm
 
+/-- Uniform signs on a branch save the pairs between its tip and
+the other vertices of the tip's color, in both orders. -/
+theorem branch_gain (hu : hue h u = !b) (ha : G.Adj u v) :
+    Works h b u 0 (branch h u v) 0 (2*(count h b u v-1)) 0 := by
+  have hv : hue h v = b := by rw [hue_adj h ha, hu, Bool.not_not]
+  have hf := below_fan (G := G) v u
+  apply attach h ha (Or.inr ⟨hu,rfl⟩) (e := -1)
+  unfold count
+  rw [branch_decomp h ha]
+  apply (odd_spread h hv hf).weaken
+  have he := spread_pos h hf b
+  unfold spread at he
+  unfold crown
+  rw [pop_join h b (forest_split h hf), pop_single h hv]
+  linarith only [he]
+
 theorem colored_fan (hu : hue h u = !b) (hf : Fan G u I) (J : Finset (Fin n)) :
     Works h b u 0 (crown h u I)
-      (∑ v ∈ I, if v ∈ J then count h b u v else 0) 0 0 := by
+      (∑ v ∈ I, if v ∈ J then count h b u v else 0)
+      (∑ v ∈ I, 2*(count h b u v-1)) 0 := by
   induction I using Finset.induction_on with
-  | empty => rw [sum_empty]; exact uniform_even h hu hf
+  | empty => rw [sum_empty, sum_empty]; exact uniform_even h hu hf
   | @insert v I hv ih =>
     have ha := hf v (mem_insert_self _ _)
     have hg := hf.sub (subset_insert v I)
-    rw [sum_insert hv]
-    have hp : Works h b u 0 (branch h u v) (if v ∈ J then count h b u v else 0) 0 0 := by
+    rw [sum_insert hv,sum_insert hv]
+    have hg₀ := branch_gain h hu ha
+    have hp : Works h b u 0 (branch h u v) (if v ∈ J then count h b u v else 0)
+        (2*(count h b u v-1)) 0 := by
       split
-      · exact (mono_branch h hu ha).2
-      · exact (mono_branch h hu ha).1
-    simpa only [add_zero] using join_even h ha hg hv hp (ih hg)
+      · simpa only [neg_zero,sub_zero,count] using hg₀.reverse
+      · exact hg₀
+    exact join_even h ha hg hv hp (ih hg)
 
 theorem root_score (hJ : J ⊆ neighbors G u) :
-    ∃ σ, (score h σ : ℤ) ≤ 2*groupSize h u*otherSize h u + (otherSize h u)^2 +
+    ∃ σ, (score h σ : ℤ) + 4*(otherSize h u - mass (neighbors G u)) ≤
+      2*groupSize h u*otherSize h u + (otherSize h u)^2 +
       (2*(∑ v ∈ J, count h (!(hue h u)) u v) - otherSize h u)^2 +
       2*squares h (hue h u) u (neighbors G u) - 2*n + 2 := by
   have hu : hue h u = !(!(hue h u)) := by simp
   obtain ⟨σ,p⟩ := colored_fan h hu (all_fan (G := G) u) J
   rw [← sum_filter, filter_mem_eq_of_subset hJ] at p
+  rw [← mul_sum, sum_sub_distrib, other_sum, sum_value (a := 1) (fun _ _ => rfl), mul_one] at p
   have he := side_estimate h hu (all_fan u) p
   rw [crown, forest_all, Bool.not_not, same_forest h u] at he
   have hb : (score h σ : ℤ) = block h σ univ := score_int h σ
@@ -85,7 +106,7 @@ theorem root_score (hJ : J ⊆ neighbors G u) :
   rw [hb]
   unfold oddRef at he
   have ht := sizes h u
-  unfold otherSize at ht ⊢
+  unfold otherSize at ht he ⊢
   linarith only [he,ht]
 
 theorem squares_bounds (hs : Small h u) :
@@ -104,22 +125,6 @@ theorem squares_bounds (hs : Small h u) :
   · have he := spread_pos h (all_fan (G := G) u) (hue h u)
     rw [spread, same_forest] at he
     omega
-
-theorem sink (hn : 5 ≤ n) (hu : 2 ≤ groupSize h u) (hs : Small h u)
-    (hc : ∀ v, G.Adj u v → 3*count h (!(hue h u)) u v ≤ 2*otherSize h u) :
-    ∃ σ, score h σ ≤ 2*target n := by
-  have hb : 0 ≤ otherSize h u := pop_nonneg h _ _
-  have ht := other_sum h u
-  obtain ⟨J,hJ,h₁,h₂⟩ := middle_third (I := neighbors G u) (count h (!(hue h u)) u)
-    (by rw [ht]; omega) (fun v hv => hc _ (mem_neighbors.mp hv)) hb
-  obtain ⟨σ,hsig⟩ := root_score h hJ
-  have he := squares_bounds h hs
-  refine ⟨σ,upper_of_bound h σ hn (Arith.sink_bound (sizes h u) hu he.1 he.2 ?_ hsig)⟩
-  let d := 2*(∑ v ∈ J, count h (!(hue h u)) u v) - otherSize h u
-  have hd₁ : 0 ≤ otherSize h u - 3*d := by unfold d; omega
-  have hd₂ : 0 ≤ otherSize h u + 3*d := by unfold d; omega
-  change 9*d^2 ≤ (otherSize h u)^2
-  linarith only [mul_nonneg hd₁ hd₂]
 
 theorem star_branch (hu : groupSize h u = 1) (ha : G.Adj u v) :
     count h (hue h u) u v = 0 ∧ count h (!(hue h u)) u v = 1 := by
@@ -141,30 +146,104 @@ theorem star_branch (hu : groupSize h u = 1) (ha : G.Adj u v) :
     omega
   rw [count, branch_decomp h ha, he, forest_empty, union_empty, pop_single h (hue_adj h ha)]
 
-theorem star (hn : 5 ≤ n) (hu : groupSize h u = 1) :
-    ∃ σ, score h σ ≤ 2*target n := by
-  have hs : otherSize h u = n-1 := by have := sizes h u; omega
-  have hunit : ∀ v ∈ neighbors G u, count h (!(hue h u)) u v = 1 :=
-    fun v hv => (star_branch h hu (mem_neighbors.mp hv)).2
-  have hsum := sum_value hunit
-  rw [other_sum, mul_one, mass] at hsum
+
+def Units (u : Fin n) : Prop :=
+  ∀ v ∈ neighbors G u, count h (!(hue h u)) u v = 1
+
+theorem unit_mass (hw : Units h u) : otherSize h u = mass (neighbors G u) := by
+  rw [← other_sum, sum_value hw, mul_one]
+
+theorem unit_score (hw : Units h u) :
+    ∃ σ, (score h σ : ℤ) ≤ 2*groupSize h u*otherSize h u + (otherSize h u)^2 +
+      otherSize h u % 2 + 2*squares h (hue h u) u (neighbors G u) - 2*n + 2 := by
   obtain ⟨J,hJ,hcard⟩ := exists_subset_card_eq (s := neighbors G u)
     (n := (neighbors G u).card / 2) (by omega)
-  have hJsum := sum_value (s := J) (fun v hv => hunit v (hJ hv))
-  have he : squares h (hue h u) u (neighbors G u) = 0 := by
-    unfold squares
-    apply sum_eq_zero
-    intro v hv
-    rw [(star_branch h hu (mem_neighbors.mp hv)).1]
-    decide
+  have hJsum := sum_value (s := J) (fun v hv => hw v (hJ hv))
   obtain ⟨σ,hscore⟩ := root_score h hJ
-  rw [hJsum, mass, mul_one, hu, he, hs] at hscore
-  let d : ℤ := 2*(J.card:ℤ) - (n-1:ℤ)
-  have hd : d = 0 ∨ d = -1 := by unfold d; omega
-  have hsq : d^2 ≤ 1 := by rcases hd with hh|hh <;> rw [hh] <;> decide
-  have h5 : (n:ℤ) = 5 → d = 0 := by unfold d; omega
-  refine ⟨σ, upper_of_bound h σ hn (Arith.star_bound (by omega) hsq h5 ?_)⟩
-  unfold d
-  linarith only [hscore]
+  have hm := unit_mass h hw
+  unfold mass at hm
+  rw [hJsum, mass, mass, mul_one] at hscore
+  have hd : (2*(J.card:ℤ)-otherSize h u)^2 = otherSize h u % 2 := by
+    have hh : 2*(J.card:ℤ)-otherSize h u = 0 ∨ 2*(J.card:ℤ)-otherSize h u = -1 := by omega
+    rcases hh with hh|hh <;> rw [hh] <;> omega
+  rw [hd] at hscore
+  exact ⟨σ,by omega⟩
+
+theorem unit_gap {N A B e w : ℤ} (hn : 6 ≤ N) (ht : A+B=N) (ha : 2 ≤ A)
+    (he : 3*e ≤ (A-1)*(N-3)) (he' : e ≤ (A-1)^2)
+    (hw : w ≤ 2*A*B + B^2 + B%2 + 2*e - 2*N + 2) :
+    6*w + 12 ≤ Arith.numerator N ∨ (N = 7 ∧ A = 2 ∧ w ≤ 36) := by
+  have hi : Arith.numerator N - 6*(2*A*B+B^2+1+2*e-2*N+2) =
+      (N-2*(A+1))^2 + 2*(A+1)^2 - 12 + 4*((A-1)*(N-3)-3*e) := by
+    rw [← ht]
+    unfold Arith.numerator
+    ring
+  by_cases h₂ : A = 2
+  · subst A
+    by_cases h₉ : 9 ≤ N
+    · have : 9 ≤ (N-2*(2+1))^2 := by nlinarith
+      omega
+    · have : N = 6 ∨ N = 7 ∨ N = 8 := by omega
+      have hb : B = N-2 := by omega
+      rw [hb] at hw
+      unfold Arith.numerator
+      rcases this with rfl|rfl|rfl <;> norm_num at hw he' ⊢ <;> omega
+  · have hg : 16 ≤ (A+1)^2 := by
+      have : 3 ≤ A := by omega
+      nlinarith
+    have := sq_nonneg (N-2*(A+1))
+    omega
+
+theorem unit_exception (hw : Units h u) (ha : groupSize h u = 2) (hn : n = 7) :
+    OneFour G := by
+  obtain ⟨v,hv,hh⟩ := large_branch h (u := u) (by omega)
+  have hu₀ : remain h u v = 0 := by
+    have := group_split h hv
+    have := remain_pos h u v
+    omega
+  have hv₀ : remain h v u = 0 := by
+    have ht := hw v (mem_neighbors.mpr hv)
+    rw [← hue_adj h hv, count, branch_pop h hv, pop_single h rfl] at ht
+    unfold remain
+    omega
+  have hc := zero_covers h hv hu₀ hv₀
+  have hd := cover_degree h hv hc
+  have he := cover_degree h hv.symm hc.swap
+  have := group_sum h hv
+  exact ⟨v,u,hv.symm,hc.swap,by omega,by omega⟩
+
+theorem sink (hn : 6 ≤ n) (hu : 2 ≤ groupSize h u) (hs : Small h u)
+    (hc : ∀ v, G.Adj u v → 3*count h (!(hue h u)) u v ≤ 2*otherSize h u) :
+    Sharp h := by
+  have he := squares_bounds h hs
+  have htgt := target_eq (n := n) (by omega)
+  by_cases hw : Units h u
+  · obtain ⟨σ,hσ⟩ := unit_score h hw
+    rcases unit_gap (by omega) (sizes h u) hu he.1 he.2 hσ with hg|⟨hn',ha,hb⟩
+    · exact strict_sharp h ⟨σ,by omega⟩
+    · have h7 : n = 7 := by omega
+      have ht : target n = 18 := by rw [h7]; decide
+      exact ⟨σ,by omega,fun _ => Or.inr (Or.inr ⟨h7,unit_exception h hw ha h7⟩)⟩
+  have hb : 0 ≤ otherSize h u := pop_nonneg h _ _
+  have ht := other_sum h u
+  have hgap : mass (neighbors G u) < otherSize h u := by
+    rw [← ht]
+    have hpos : ∀ v ∈ neighbors G u, 1 ≤ count h (!(hue h u)) u v :=
+      fun v hv => pop_pos h (branch_tip h u v) (hue_adj h (mem_neighbors.mp hv))
+    unfold Units at hw
+    push Not at hw
+    obtain ⟨v,hv,hne⟩ := hw
+    have hl := sum_lt_sum hpos ⟨v,hv,lt_of_le_of_ne (hpos _ hv) (Ne.symm hne)⟩
+    rw [sum_value (a := 1) (fun _ _ => rfl), mul_one] at hl
+    exact hl
+  obtain ⟨J,hJ,h₁,h₂⟩ := middle_third (I := neighbors G u) (count h (!(hue h u)) u)
+    (by rw [ht]; omega) (fun v hv => hc _ (mem_neighbors.mp hv)) hb
+  obtain ⟨σ,hsig⟩ := root_score h hJ
+  let d := 2*(∑ v ∈ J, count h (!(hue h u)) u v) - otherSize h u
+  have hd₁ : 0 ≤ otherSize h u - 3*d := by unfold d; omega
+  have hd₂ : 0 ≤ otherSize h u + 3*d := by unfold d; omega
+  have hd : 9*d^2 ≤ (otherSize h u)^2 := by linarith only [mul_nonneg hd₁ hd₂]
+  have := Arith.sink_bound (sizes h u) hu he.1 he.2 hd hsig
+  exact strict_sharp h ⟨σ,by omega⟩
 
 end Spiro

@@ -148,19 +148,6 @@ theorem edge_choice (ha : G.Adj u v) (hx : X ≤ leaves h u v) (hy : Y ≤ leave
   obtain ⟨σ,hs⟩ := edge_raw h ha p w
   exact ⟨σ, by omega⟩
 
-theorem first_edge (hn : 5 ≤ n) (ha : G.Adj u v)
-    (hu : (n:ℤ)/3 ≤ leaves h u v) (hv : (n:ℤ)/3 ≤ leaves h v u) :
-    ∃ σ, score h σ ≤ 2*target n := by
-  obtain ⟨σ,hs⟩ := edge_choice h ha hu hv
-  have hc := Arith.forward_upper (K := (n:ℤ)/3) (group_sum h ha) (by omega) (by omega)
-  have h₁ := remain_pos h u v
-  have h₂ := remain_pos h v u
-  have h₃ := mul_nonneg h₁ h₂
-  have := saving_pos h u v
-  have := saving_pos h v u
-  exact ⟨σ, upper_of_bound h σ hn (by omega)⟩
-
-
 /-- No branch at this hub can receive a type-one arrow. -/
 def Small (u : Fin n) : Prop :=
   ∀ v, G.Adj u v → count h (hue h u) u v ≤ (n:ℤ)/3 - 1
@@ -179,15 +166,16 @@ theorem saving_floor (hn : 5 ≤ n) (ha : G.Adj u v) (hs : Small h u) :
   rw [he]
   exact hh
 
-theorem second_edge (hn : 5 ≤ n) (ha : G.Adj u v)
+theorem second_edge (hn : 6 ≤ n) (ha : G.Adj u v)
     (gu : 2 ≤ groupSize h u) (gv : 2 ≤ groupSize h v) (hu : Small h u) (hv : Small h v) :
-    ∃ σ, score h σ ≤ 2*target n := by
+    ∃ σ, score h σ < 2*target n := by
   obtain ⟨σ,hs⟩ := edge_choice h ha (le_refl _) (le_refl _)
-  have hp := saving_floor h hn ha hu
-  have hq := saving_floor h hn ha.symm hv
-  have ht := Arith.reverse_bound (show (5:ℤ) ≤ n by omega) (group_sum h ha)
+  have hp := saving_floor h (by omega) ha hu
+  have hq := saving_floor h (by omega) ha.symm hv
+  have ht := Arith.reverse_bound (show (6:ℤ) ≤ n by omega) (group_sum h ha)
     gu gv (by omega) (by omega) hp.1 hp.2 hq.1 hq.2
   have hc := Arith.reverse_cost (group_sum h ha) (group_split h ha) (group_split h ha.symm) ht
-  exact ⟨σ, upper_of_bound h σ hn (by omega)⟩
+  have := target_eq (n := n) (by omega)
+  exact ⟨σ, by omega⟩
 
 end Spiro

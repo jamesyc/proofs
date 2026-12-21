@@ -1,5 +1,5 @@
 module
-public import Spiro.Sink
+public import Spiro.Star
 
 /-!
 # Orienting the tree
@@ -37,8 +37,8 @@ theorem mutual_arrows (hh : ∀ i, ∃ j, Arrow h i j) :
   obtain ⟨hi,hj⟩ := (Sym2.eq_iff.mp hp).resolve_left (fun h₀ => hne h₀.1)
   exact ⟨i,j,hj ▸ hf i,hi.symm ▸ hf j⟩
 
-theorem no_arrow (hn : 5 ≤ n) (hu : 2 ≤ groupSize h u) (ho : ¬ ∃ v, Arrow h u v) :
-    ∃ σ, score h σ ≤ 2*target n := by
+theorem no_arrow (hn : 6 ≤ n) (hu : 2 ≤ groupSize h u) (ho : ¬ ∃ v, Arrow h u v) :
+    Sharp h := by
   have hs : Small h u := by
     intro v ha
     have hh : ¬ (n:ℤ)/3 ≤ leaves h v u :=
@@ -54,29 +54,43 @@ theorem no_arrow (hn : 5 ≤ n) (hu : 2 ≤ groupSize h u) (ho : ¬ ∃ v, Arrow
   rw [other_eq h ha, ← hue_adj h ha]
   omega
 
-theorem mutually_good (hn : 5 ≤ n) (hu : 2 ≤ groupSize h u) (hv : 2 ≤ groupSize h v)
-    (huv : Arrow h u v) (hvu : Arrow h v u) : ∃ σ, score h σ ≤ 2*target n := by
+theorem mutually_good (hn : 6 ≤ n) (hu : 2 ≤ groupSize h u) (hv : 2 ≤ groupSize h v)
+    (huv : Arrow h u v) (hvu : Arrow h v u) : Sharp h := by
   have ha := huv.1
   have ht := group_sum h ha
   rcases huv.2 with h₁ | ⟨su,h₁⟩ <;> rcases hvu.2 with h₂ | ⟨sv,h₂⟩
-  · exact first_edge h hn ha h₂ h₁
+  · exact first_edge h (by omega) ha h₂ h₁
   · omega
   · omega
-  · exact second_edge h hn ha hu hv su sv
+  · exact strict_sharp h (second_edge h hn ha hu hv su sv)
+
+theorem sharp_bound (hn : 5 ≤ n) : Sharp h := by
+  by_cases hs : IsStar G
+  · exact star_sharp h hn hs
+  have hg := other_large h hs
+  by_cases hn' : 6 ≤ n
+  · by_cases ha : ∀ i, ∃ j, Arrow h i j
+    · obtain ⟨i,j,hij,hji⟩ := mutual_arrows h ha
+      exact mutually_good h hn' (hg i) (hg j) hij hji
+    · obtain ⟨u,hu⟩ := not_forall.mp ha
+      exact no_arrow h hn' (hg u) hu
+  · obtain ⟨u,v,ha,hu,hv⟩ := inner_edge h hg
+    exact first_edge h hn ha (by omega) (by omega)
 
 theorem upper_bound (hn : 5 ≤ n) : ∃ σ, score h σ ≤ 2*target n := by
-  by_cases hs : ∃ u, groupSize h u = 1
-  · obtain ⟨u,hu⟩ := hs
-    exact star h hn hu
-  have hg : ∀ u, 2 ≤ groupSize h u := by
-    intro u
-    have hx := group_pos h u
-    have hy : groupSize h u ≠ 1 := fun he => hs ⟨u,he⟩
-    omega
-  by_cases ha : ∀ i, ∃ j, Arrow h i j
-  · obtain ⟨i,j,hij,hji⟩ := mutual_arrows h ha
-    exact mutually_good h hn (hg i) (hg j) hij hji
-  · obtain ⟨u,hu⟩ := not_forall.mp ha
-    exact no_arrow h hn (hg u) hu
+  obtain ⟨σ,hs,_⟩ := sharp_bound h hn
+  exact ⟨σ,hs⟩
+
+theorem classification (hn : 5 ≤ n) : MinIndex h (target n) ↔ Listed G := by
+  obtain ⟨σ,hs,he⟩ := sharp_bound h hn
+  constructor
+  · exact fun hm => he (le_antisymm hs (hm.2 σ))
+  intro hl
+  suffices ∀ τ, 2*target n ≤ score h τ from ⟨⟨σ,le_antisymm hs (this σ)⟩,this⟩
+  rcases hl with hb|⟨hn',hstar⟩|⟨h7,h14⟩
+  · exact balanced_forces h hn hb
+  · rw [star_tie hn hn']
+    exact (star_min h hstar).2
+  · exact one_four_forces h h7 h14
 
 end Spiro

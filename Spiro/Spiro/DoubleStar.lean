@@ -2,7 +2,7 @@ module
 public import Spiro.PairSums
 
 /-!
-# A balanced double star as an ordinary finite simple graph
+# A double star as an ordinary finite simple graph
 
 Both centers and both sets of leaves are explicit. We prove connectedness
 and bound the edge count, then use the finite tree criterion.
@@ -23,23 +23,23 @@ structure Frame (n : ℕ) where
   vt : v ∉ t
   st : Disjoint s t
   full : ({u} ∪ s) ∪ ({v} ∪ t) = univ
-  gap₁ : mass s - mass t ≤ 1
-  gap₂ : mass t - mass s ≤ 1
 
 namespace Frame
 variable {n : ℕ}
 
-theorem exists_frame (hn : 2 ≤ n) : Nonempty (Frame n) := by
+theorem exists_frame (hn : 2 ≤ n) (p : ℕ) (hp : p ≤ n-2) :
+    ∃ d : Frame n, d.s.card = p := by
   let u : Fin n := ⟨0, by omega⟩
   let v : Fin n := ⟨1, by omega⟩
   have huv : u ≠ v := by simp [u,v]
   let r := (univ.erase u).erase v
-  obtain ⟨s, hs, hcard⟩ := exists_subset_card_eq (s := r) (n := r.card / 2) (by omega)
-  have ht := card_sdiff_of_subset hs
+  have hr : r.card = n-2 := by
+    simp [r, card_erase_of_mem, huv.symm, Nat.sub_sub]
+  obtain ⟨s, hs, hcard⟩ := exists_subset_card_eq (s := r) (n := p) (by omega)
   have hu : u ∉ r := by simp [r]
   have hv : v ∉ r := by simp [r]
   refine ⟨⟨u, v, s, r \ s, huv, fun h => hu (hs h), fun h => hu (mem_sdiff.mp h).1,
-    fun h => hv (hs h), fun h => hv (mem_sdiff.mp h).1, disjoint_sdiff, ?_, ?_, ?_⟩⟩
+    fun h => hv (hs h), fun h => hv (mem_sdiff.mp h).1, disjoint_sdiff, ?_⟩, hcard⟩
   · ext i
     by_cases hi : i = u
     · simp [hi]
@@ -47,8 +47,6 @@ theorem exists_frame (hn : 2 ≤ n) : Nonempty (Frame n) := by
     · simp [hj]
     have hir : i ∈ r := by simp [r, hi, hj]
     by_cases h : i ∈ s <;> simp [h, hir]
-  · unfold mass; omega
-  · unfold mass; omega
 
 variable (d : Frame n)
 
@@ -124,32 +122,38 @@ theorem tree : d.graph.IsTree := by
   rw [Nat.card_fin, Nat.card_coe_set_eq]
   omega
 
-theorem balanced : BalancedDoubleStar d.graph := by
-  refine ⟨d.u, d.v, d.centers, ?_, ?_⟩
-  · intro i j hij
-    rcases hij with ⟨h,_⟩|⟨h,_⟩|⟨h,_⟩|⟨h,_⟩ <;> tauto
-  · have hu : {i | d.graph.Adj d.u i} = (↑(insert d.v d.s) : Set (Fin n)) := by
-      ext i
-      have := d.ut
-      have := d.us
-      have := d.uv
-      simp only [Set.mem_ofPred_eq, graph, mem_insert, mem_coe]
-      grind
-    have hv : {i | d.graph.Adj d.v i} = (↑(insert d.u d.t) : Set (Fin n)) := by
-      ext i
-      have := d.vt
-      have := d.uv
-      simp only [Set.mem_ofPred_eq, graph, mem_insert, mem_coe]
-      grind
-    change ((Nat.card ↥{i | d.graph.Adj d.u i} : ℤ) -
-      Nat.card ↥{i | d.graph.Adj d.v i}).natAbs ≤ 1
-    rw [hu, hv, Nat.card_coe_set_eq, Nat.card_coe_set_eq,
-      Set.ncard_coe_finset, Set.ncard_coe_finset, card_insert_of_notMem d.vs,
-      card_insert_of_notMem d.ut]
-    have := d.gap₁
-    have := d.gap₂
-    unfold mass at *
-    omega
+theorem cover (i j : Fin n) (hij : d.graph.Adj i j) :
+    i = d.u ∨ i = d.v ∨ j = d.u ∨ j = d.v := by
+  rcases hij with ⟨h,_⟩|⟨h,_⟩|⟨h,_⟩|⟨h,_⟩ <;> tauto
+
+theorem degrees :
+    Nat.card {i // d.graph.Adj d.u i} = d.s.card + 1 ∧
+    Nat.card {i // d.graph.Adj d.v i} = d.t.card + 1 := by
+  have hu : {i | d.graph.Adj d.u i} = (↑(insert d.v d.s) : Set (Fin n)) := by
+    ext i
+    have := d.ut
+    have := d.us
+    have := d.uv
+    simp only [Set.mem_ofPred_eq, graph, mem_insert, mem_coe]
+    grind
+  have hv : {i | d.graph.Adj d.v i} = (↑(insert d.u d.t) : Set (Fin n)) := by
+    ext i
+    have := d.vt
+    have := d.uv
+    simp only [Set.mem_ofPred_eq, graph, mem_insert, mem_coe]
+    grind
+  change Nat.card ↥{i | d.graph.Adj d.u i} = _ ∧ Nat.card ↥{i | d.graph.Adj d.v i} = _
+  rw [hu, hv, Nat.card_coe_set_eq, Nat.card_coe_set_eq,
+    Set.ncard_coe_finset, Set.ncard_coe_finset, card_insert_of_notMem d.vs,
+    card_insert_of_notMem d.ut]
+  exact ⟨rfl, rfl⟩
+
+theorem balanced (h₁ : mass d.s - mass d.t ≤ 1) (h₂ : mass d.t - mass d.s ≤ 1) :
+    BalancedDoubleStar d.graph := by
+  refine ⟨d.u, d.v, d.centers, d.cover, ?_⟩
+  rw [d.degrees.1, d.degrees.2]
+  unfold mass at *
+  omega
 
 end Frame
 end Spiro

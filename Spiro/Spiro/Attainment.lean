@@ -2,7 +2,7 @@ module
 public import Spiro.DoubleStar
 
 /-!
-# Exact cost of a balanced witness
+# Exact cost of a double star
 
 Global reversal normalizes the central edge.  Within a wing, the leaf-leaf
 matrix is the rank-two matrix `1 + hᵢ hⱼ` with its diagonal removed.
@@ -118,20 +118,49 @@ theorem exact_cost (hb : σ s(d.u,d.v) = true) :
   unfold bridgeBound
   ring
 
-theorem lower_pos (hn : 5 ≤ n) (hb : σ s(d.u,d.v) = true) :
-    2 * target n ≤ score d.tree σ := by
-  apply lower_of_bound d.tree σ hn
-  rw [d.exact_cost σ hb, ← mul_assoc]
-  apply Arith.balanced_lower
-  · have := d.size; omega
-  · have := d.gap₂; omega
-  · have := d.gap₁; omega
+theorem score_form :
+    ∃ X Y : ℤ, X ≤ mass d.s ∧ (score d.tree σ : ℤ) =
+      2 * Arith.cost n (mass d.t + 1) (mass d.s + 1) X Y := by
+  obtain ⟨τ, hb, he⟩ : ∃ τ, τ s(d.u,d.v) = true ∧ score d.tree σ = score d.tree τ := by
+    by_cases h : σ s(d.u,d.v) = true
+    · exact ⟨σ,h,rfl⟩
+    · exact ⟨flip σ, by simp [flip,h], (score_flip _ _).symm⟩
+  rw [he]
+  refine ⟨_, _, ?_, d.exact_cost τ hb⟩
+  unfold minusCount
+  simpa only [mul_one] using sum_cap (s := d.s) (a := 1)
+    (f := fun i => negBit (pathSum d.tree τ d.u i)) (by
+      intro i _
+      unfold negBit
+      split <;> decide)
 
-theorem lower (hn : 5 ≤ n) : 2 * target n ≤ score d.tree σ := by
-  by_cases hb : σ s(d.u,d.v) = true
-  · exact d.lower_pos σ hn hb
-  · rw [← score_flip]
-    exact d.lower_pos (flip σ) hn (by simp [flip, hb])
+theorem lower (hn : 5 ≤ n) (h₁ : mass d.s - mass d.t ≤ 1) (h₂ : mass d.t - mass d.s ≤ 1) :
+    2 * target n ≤ score d.tree σ := by
+  obtain ⟨X,Y,_,he⟩ := d.score_form σ
+  apply lower_of_bound d.tree σ hn
+  rw [he, ← mul_assoc]
+  exact Arith.balanced_lower (by have := d.size; omega) (by omega) (by omega) X Y
+
+theorem one_four_lower (hn : n = 7) (hs : d.s.card = 1) (ht : d.t.card = 4) :
+    2 * target n ≤ score d.tree σ := by
+  obtain ⟨X,Y,hx,he⟩ := d.score_form σ
+  unfold mass at he hx
+  rw [hs] at hx
+  subst n
+  rw [hs,ht] at he
+  have hb : (X-2)^2 + (X-2)*(Y-2) + (Y-2)^2 ≥ 1 := by
+    have hq := sq_nonneg (2*(Y-2)+(X-2))
+    have hp : 1 ≤ (X-2)^2 := by
+      have := mul_nonneg (show 0 ≤ 1-X by omega) (show 0 ≤ 3-X by omega)
+      linarith
+    by_contra! hc
+    have hz : (X-2)^2 + (X-2)*(Y-2) + (Y-2)^2 ≤ 0 := by omega
+    linarith only [hq,hp,hz]
+  unfold Arith.cost at he
+  norm_num at he
+  have hw : (36 : ℤ) ≤ score d.tree σ := by linarith only [he,hb]
+  change 2 * 18 ≤ _
+  omega
 
 end Frame
 
@@ -139,7 +168,11 @@ end Frame
 theorem attainment (hn : 5 ≤ n) :
     ∃ G : SimpleGraph (Fin n), ∃ h : G.IsTree,
       BalancedDoubleStar G ∧ ∀ σ : Sym2 (Fin n) → Bool, 2 * target n ≤ score h σ := by
-  obtain ⟨d⟩ := Frame.exists_frame (n := n) (by omega)
-  exact ⟨d.graph, d.tree, d.balanced, fun σ => d.lower σ hn⟩
+  obtain ⟨d,hs⟩ := Frame.exists_frame (n := n) (by omega) ((n-2)/2) (by omega)
+  have ht := d.size
+  unfold mass at ht
+  have h₁ : mass d.s - mass d.t ≤ 1 := by unfold mass; omega
+  have h₂ : mass d.t - mass d.s ≤ 1 := by unfold mass; omega
+  exact ⟨d.graph, d.tree, d.balanced h₁ h₂, fun σ => d.lower σ hn h₁ h₂⟩
 
 end Spiro

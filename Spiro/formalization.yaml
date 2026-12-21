@@ -9,7 +9,8 @@ project:
     gives an edge signing within the bound for every tree. Spiro.attained
     gives a balanced double star for which every signing meets or exceeds
     the bound. Together they establish the upper half of Spiro's Conjecture
-    6.4 in this range.
+    6.4 in this range. The balanced double star is unique up to isomorphism
+    for n ≥ 8. The formalization classifies all smaller positive orders.
   authors: [James Chang]
   responsible_maintainers: [James Chang]
   license: MIT
@@ -24,7 +25,7 @@ sources:
     type: original-proof
     location: Spiro/docs/proof.md
     relationship: other
-    note: Working proof of the unrestricted upper bound for n ≥ 5, included with the Lean development.
+    note: December 20, 2026 revision (Pacific) with uniqueness and all small orders.
   - title: The Wiener Index of Signed Graphs
     authors: [Sam Spiro]
     type: paper
@@ -53,8 +54,9 @@ sources:
 status:
   scope: >-
     The formalization proves the sharp upper bound and balanced-double-star
-    attainment for n ≥ 5. The original conjecture's lower bound, the cases
-    n < 5, and classification of all maximizing trees are outside its scope.
+    attainment for n ≥ 5, characterizes every equality case, and proves
+    uniqueness up to isomorphism for n ≥ 8. It gives the exact minima for
+    orders 1 through 4. Spiro's proposed lower bound is outside its scope.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -65,8 +67,8 @@ automation:
       tool_setup: ChatGPT
   notes: >-
     James Chang used ChatGPT to generate the mathematical proof and its Lean
-    formalization. The archive also records AI assistance with documentation
-    and verification scripts.
+    formalization, including the equality cases. The proofs use omega,
+    ring, grind, linarith and nlinarith. Enumeration is not a proof dependency.
 
 fidelity:
   divergences: >-
@@ -75,14 +77,16 @@ fidelity:
     Vertex sets are represented by Fin n. A signing is defined on all
     unordered pairs, and the path sum reads only its values on tree edges.
     The proof uses direct path-cost certificates in place of an explicit
-    lowest-common-ancestor function.
+    lowest-common-ancestor function. The no-arrow case counts all savings
+    between each branch tip and its same-color descendants. A gap of one
+    unordered unit suffices in the mutual type-two case.
 
 review:
   status: machine-checked
   notes: >-
-    The working proof records internal review. The Lean build, axiom audit,
-    and independent kernel comparisons are documented in Spiro/docs/checks.md.
-    External human review has not been reported.
+    The manuscript received internal review. Spiro/docs/checks.md separates
+    the current Lean build and axiom audit from historical comparisons of
+    the two original theorems. External human review has not been reported.
 
 alignment:
   namespace: Spiro
@@ -97,3 +101,38 @@ alignment:
       module: Solution
       status: proved
       note: Constructs a balanced double star whose score is at least twice the bound under every signing.
+    - source: Equality characterization for n ≥ 8
+      lean: Spiro.unique_maximizer
+      module: Solution
+      status: proved
+      note: The minimum equals the target if and only if the tree is a balanced double star.
+    - source: Uniqueness up to isomorphism for n ≥ 8
+      lean: Spiro.maximizers_iso
+      module: Solution
+      status: proved
+      note: Produces an isomorphism between any two trees attaining the target.
+    - source: Additional maximizers for 5 ≤ n ≤ 7
+      lean: Spiro.small_ties
+      module: Solution
+      status: proved
+      note: The star ties throughout this range. The double star with 1 and 4 leaves also ties at seven.
+    - source: The exceptional maximum at four vertices
+      lean: Spiro.four
+      module: Solution
+      status: proved
+      note: The star has index 5. Every nonstar is a balanced double star of index 4, equal to the formula.
+    - source: Orders one through three
+      lean: Spiro.below_four
+      module: Solution
+      status: proved
+      note: Each order has one isomorphism class with index n − 1, equal to the formula.
+    - source: Exact star formula
+      lean: Spiro.stars
+      module: Solution
+      status: proved
+      note: Constructs a star for every positive order and proves the minimum is ⌈(n − 1)²/2⌉.
+    - source: Existence of the four-vertex path and the extra double star at seven
+      lean: Spiro.small_witnesses
+      module: Solution
+      status: proved
+      note: Constructs both examples with exact minima and distinguishes the third seven-vertex shape.

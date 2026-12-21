@@ -1,6 +1,16 @@
 {
   "challenge_module": "Challenge",
   "solution_module": "Solution",
-  "theorem_names": ["Spiro.upper", "Spiro.attained"],
+  "theorem_names": [
+    "Spiro.upper",
+    "Spiro.attained",
+    "Spiro.unique_maximizer",
+    "Spiro.maximizers_iso",
+    "Spiro.small_ties",
+    "Spiro.four",
+    "Spiro.below_four",
+    "Spiro.stars",
+    "Spiro.small_witnesses"
+  ],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
 }

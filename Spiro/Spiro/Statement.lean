@@ -8,10 +8,10 @@ A signing is defined on all unordered vertex pairs; only its values on edges
 are ever used.  The score sums both orientations of each path, after taking
 the absolute value of the *sum*, and includes a zero diagonal.
 
-For `n ≥ 5`, the two theorems establish the upper half of Spiro's
+For `n ≥ 5`, the bounds establish the upper half of Spiro's
 Conjecture 6.4. Every tree admits a signing at or below the bound, and a
 balanced double star forces the bound for every signing. The bounds are
-doubled to match the ordered-pair score.
+doubled to match the ordered-pair score. Only order four has a maximum different from this formula.
 -/
 
 @[expose] public section
@@ -36,7 +36,7 @@ so this score is twice the signed Wiener index over unordered distinct pairs. -/
 noncomputable def score (h : G.IsTree) (σ : Sym2 (Fin n) → Bool) : ℕ :=
   ∑ i, ∑ j, (pathSum h σ i j).natAbs
 
-/-- The sharp bound for the unordered-pair index: the floor of `(7n² − 20n + 24) / 12`. -/
+/-- The candidate bound for the unordered-pair index is the floor of `(7n² − 20n + 24) / 12`. -/
 def target (n : ℕ) : ℕ := (7*n^2 + 24 - 20*n) / 12
 
 /-- A pair of adjacent centers meets every edge and has degrees differing by at most one.
@@ -45,5 +45,19 @@ def BalancedDoubleStar (G : SimpleGraph (Fin n)) : Prop :=
   ∃ u v : Fin n, G.Adj u v ∧
     (∀ i j, G.Adj i j → i = u ∨ i = v ∨ j = u ∨ j = v) ∧
     ((Nat.card {i // G.Adj u i} : ℤ) - Nat.card {i // G.Adj v i}).natAbs ≤ 1
+
+/-- The minimum of the unordered-pair index is exactly k. -/
+def MinIndex (h : G.IsTree) (k : ℕ) : Prop :=
+  (∃ σ, score h σ = 2 * k) ∧ ∀ σ, 2 * k ≤ score h σ
+
+/-- A vertex is adjacent to every other vertex. -/
+def IsStar (G : SimpleGraph (Fin n)) : Prop :=
+  ∃ u, ∀ i, i ≠ u → G.Adj u i
+
+/-- The exceptional double star with one and four leaves, respectively. -/
+def OneFour (G : SimpleGraph (Fin n)) : Prop :=
+  ∃ u v : Fin n, G.Adj u v ∧
+    (∀ i j, G.Adj i j → i = u ∨ i = v ∨ j = u ∨ j = v) ∧
+    Nat.card {i // G.Adj u i} = 2 ∧ Nat.card {i // G.Adj v i} = 5
 
 end Spiro

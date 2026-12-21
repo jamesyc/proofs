@@ -8,10 +8,10 @@ A signing is defined on all unordered vertex pairs; only its values on edges
 are ever used.  The score sums both orientations of each path, after taking
 the absolute value of the *sum*, and includes a zero diagonal.
 
-For `n ≥ 5`, the two theorems establish the upper half of Spiro's
+For `n ≥ 5`, the bounds establish the upper half of Spiro's
 Conjecture 6.4. Every tree admits a signing at or below the bound, and a
 balanced double star forces the bound for every signing. The bounds are
-doubled to match the ordered-pair score.
+doubled to match the ordered-pair score. Only order four has a maximum different from this formula.
 -/
 
 @[expose] public section
@@ -36,7 +36,7 @@ so this score is twice the signed Wiener index over unordered distinct pairs. -/
 noncomputable def score (h : G.IsTree) (σ : Sym2 (Fin n) → Bool) : ℕ :=
   ∑ i, ∑ j, (pathSum h σ i j).natAbs
 
-/-- The sharp bound for the unordered-pair index: the floor of `(7n² − 20n + 24) / 12`. -/
+/-- The candidate bound for the unordered-pair index is the floor of `(7n² − 20n + 24) / 12`. -/
 def target (n : ℕ) : ℕ := (7*n^2 + 24 - 20*n) / 12
 
 /-- A pair of adjacent centers meets every edge and has degrees differing by at most one.
@@ -46,22 +46,79 @@ def BalancedDoubleStar (G : SimpleGraph (Fin n)) : Prop :=
     (∀ i j, G.Adj i j → i = u ∨ i = v ∨ j = u ∨ j = v) ∧
     ((Nat.card {i // G.Adj u i} : ℤ) - Nat.card {i // G.Adj v i}).natAbs ≤ 1
 
-/- The first claim supplies a signing on every tree. The second chooses
-a single balanced double star before quantifying over its signings.
-Together they give exactly the maximum of the minimum signed indices.
-The following two holes are intentional and confined to this statement file. -/
+/-- The minimum of the unordered-pair index is exactly k. -/
+def MinIndex (h : G.IsTree) (k : ℕ) : Prop :=
+  (∃ σ, score h σ = 2 * k) ∧ ∀ σ, 2 * k ≤ score h σ
 
-/-- Every tree on `n ≥ 5` vertices admits a signing within the sharp upper bound. -/
+/-- A vertex is adjacent to every other vertex. -/
+def IsStar (G : SimpleGraph (Fin n)) : Prop :=
+  ∃ u, ∀ i, i ≠ u → G.Adj u i
+
+/-- The exceptional double star with one and four leaves, respectively. -/
+def OneFour (G : SimpleGraph (Fin n)) : Prop :=
+  ∃ u v : Fin n, G.Adj u v ∧
+    (∀ i j, G.Adj i j → i = u ∨ i = v ∨ j = u ∨ j = v) ∧
+    Nat.card {i // G.Adj u i} = 2 ∧ Nat.card {i // G.Adj v i} = 5
+
+/- The nine placeholders below are intentional. -/
+
+/-- Every tree admits a signing within the sharp bound. -/
 theorem upper (n : ℕ) (hn : 5 ≤ n)
     (G : SimpleGraph (Fin n)) (h : G.IsTree) :
     ∃ σ : Sym2 (Fin n) → Bool, score h σ ≤ 2 * target n := by
   sorry
 
-/-- Some balanced double star on `n ≥ 5` vertices meets or exceeds the bound under every signing. -/
+/-- A balanced double star forces the bound. -/
 theorem attained (n : ℕ) (hn : 5 ≤ n) :
     ∃ G : SimpleGraph (Fin n), ∃ h : G.IsTree,
       BalancedDoubleStar G ∧
       ∀ σ : Sym2 (Fin n) → Bool, 2 * target n ≤ score h σ := by
+  sorry
+
+/-- From eight vertices on, precisely the balanced double stars attain the bound. -/
+theorem unique_maximizer (n : ℕ) (hn : 8 ≤ n)
+    (G : SimpleGraph (Fin n)) (h : G.IsTree) :
+    MinIndex h (target n) ↔ BalancedDoubleStar G := by
+  sorry
+
+/-- Any two trees attaining the bound in the uniqueness range are isomorphic. -/
+theorem maximizers_iso (n : ℕ) (hn : 8 ≤ n)
+    (G H : SimpleGraph (Fin n)) (h : G.IsTree) (k : H.IsTree)
+    (hg : MinIndex h (target n)) (hh : MinIndex k (target n)) :
+    Nonempty (G ≃g H) := by
+  sorry
+
+/-- The additional maximizers at orders five, six, and seven. -/
+theorem small_ties (n : ℕ) (hn : 5 ≤ n) (ht : n ≤ 7)
+    (G : SimpleGraph (Fin n)) (h : G.IsTree) :
+    MinIndex h (target n) ↔ BalancedDoubleStar G ∨ IsStar G ∨ (n = 7 ∧ OneFour G) := by
+  sorry
+
+/-- On four vertices the star has minimum five and the path has minimum four. -/
+theorem four (G : SimpleGraph (Fin 4)) (h : G.IsTree) :
+    target 4 = 4 ∧ ((IsStar G ∧ MinIndex h 5) ∨
+      (¬ IsStar G ∧ BalancedDoubleStar G ∧ MinIndex h 4)) := by
+  sorry
+
+/-- For each smaller positive order there is a single shape and the formula agrees. -/
+theorem below_four (n : ℕ) (hn : 1 ≤ n) (ht : n ≤ 3)
+    (G : SimpleGraph (Fin n)) (h : G.IsTree) :
+    target n = n-1 ∧ MinIndex h (n-1) ∧
+      ∀ H : SimpleGraph (Fin n), H.IsTree → Nonempty (G ≃g H) := by
+  sorry
+
+/-- Stars exist at every positive order and have the stated exact index. -/
+theorem stars (n : ℕ) (hn : 1 ≤ n) :
+    (∃ G : SimpleGraph (Fin n), G.IsTree ∧ IsStar G) ∧
+    ∀ (G : SimpleGraph (Fin n)) (h : G.IsTree), IsStar G → MinIndex h (((n-1)^2+1)/2) := by
+  sorry
+
+/-- Both exceptional nonstar examples exist, with their exact minima. -/
+theorem small_witnesses :
+    (∃ G : SimpleGraph (Fin 4), ∃ h : G.IsTree,
+      ¬ IsStar G ∧ BalancedDoubleStar G ∧ MinIndex h 4) ∧
+    (∃ G : SimpleGraph (Fin 7), ∃ h : G.IsTree,
+      OneFour G ∧ ¬ IsStar G ∧ ¬ BalancedDoubleStar G ∧ MinIndex h 18) := by
   sorry
 
 end Spiro
