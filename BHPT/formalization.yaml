@@ -21,12 +21,22 @@ sources:
     authors: [James Chang]
     type: paper
     id: https://doi.org/10.5281/zenodo.25312605
-    location: BHPT/exact-tree-packings.pdf
+    location: Theorem 1.1
     relationship: adapts
     note: >-
       Zenodo version 1, Theorem 1.1, using the J56 manuscript calibration.
       The formalization follows the small-core, leaf-parent and bare-path
       split, using its own explicit cutoff.
+  - title: Exact tree packings in complete graphs for large size caps
+    authors: [James Chang]
+    type: paper
+    id: https://hexagonmath.org/2612.03706v1
+    location: Theorem 1.1 and Section 6.4
+    relationship: other
+    note: >-
+      Revised manuscript bundled as BHPT/exact-tree-packings.pdf. It states
+      the 10^2498 cutoff conditionally and describes the separate, larger
+      cutoff in the Lean formalization.
   - title: An approximate version of the Tree Packing Conjecture
     authors: [Julia Böttcher, Jan Hladký, Diana Piguet, Anusch Taraz]
     type: paper
@@ -39,8 +49,8 @@ status:
     Unconditional large-order packing for all finite indexed families of
     nonempty trees satisfying the edge budgets, with injective vertex maps.
     The named formal cutoff is a fixed natural number in guest-edge units.
-    The corresponding host threshold is 2N+1. The manuscript's separate
-    numerical bound of 10^2498 and the small-order computations are outside
+    The corresponding host threshold is 2N+1. The manuscript's conditional
+    cutoff of 10^2498 and the small-order computations are outside
     the scope of the formalization.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -85,17 +95,17 @@ review:
 alignment:
   namespace: BHPT
   statements:
-    - source: Theorem 1.1, large-order existence of a packing
+    - source: Zenodo v1, Theorem 1.1, large-order existence of a packing
       lean: BHPT.largeOrderBHPT
       module: BHPT.VerifiedBHPT
       status: adapted
       note: The witness is BHPT.explicitBHPTCutoff. The three packing branches are proved inside the development.
-    - source: Theorem 1.1, uniform packing at a sufficient threshold
+    - source: Zenodo v1, Theorem 1.1, uniform packing at a sufficient threshold
       lean: BHPT.bhptAtExplicitCutoff
       module: BHPT.VerifiedBHPT
       status: adapted
       note: Uses the fixed arithmetic formal cutoff in place of the paper's numerical cutoff.
-    - source: Theorem 1.1, equality in the edge budget
+    - source: Zenodo v1, Theorem 1.1, equality in the edge budget
       lean: BHPT.Paper.decomposes
       module: Solution
       status: proved
