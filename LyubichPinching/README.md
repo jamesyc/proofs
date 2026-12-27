@@ -1,6 +1,6 @@
 # A counterexample to Lyubich’s pinching lemma for Jordan curves
 
-James Chang · [Project page](https://jamesyc.github.io/proofs/lyubich-pinching/) · [Manuscript PDF](lyubich-pinching.pdf) · [LaTeX source](lyubich-pinching.tex)
+James Chang · [Project page](https://jamesyc.github.io/proofs/lyubich-pinching/) · [Manuscript PDF](lyubich-pinching.pdf) · [LaTeX source](lyubich-pinching.tex) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25673363) · [Hexagon](https://hexagonmath.org/2612.08937v1) · [aiXiv](https://aixiv.online/abs/2612.11074v1)
 
 ## The result
 
