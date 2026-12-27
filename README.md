@@ -2,6 +2,7 @@
 
 This repository is a collection of mathematical proofs.
 
+- [A counterexample to Lyubich’s pinching lemma for Jordan curves](LyubichPinching/README.md) (Lean 4.37.0) · [Project page](https://jamesyc.github.io/proofs/lyubich-pinching/)
 - [A resolution of Spiro’s signed-tree conjecture](Spiro/README.md) (Lean 4.37.0) · [Project page](https://jamesyc.github.io/proofs/spiro/) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25471920) · [Hexagon](https://hexagonmath.org/2612.05272v1) · [aiXiv](https://aixiv.online/abs/2612.07857v1) · [Palomar](https://palomar-registry.org/entry?id=PALOMAR-2026-12-19-000122&version=1)
 - [Pivot Gray codes for spanning trees](PivotGray/README.md) (Lean 4.37.0) · [Project page](https://jamesyc.github.io/proofs/pivot-gray-codes/) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25308006) · [Hexagon](https://hexagonmath.org/abs/2612.03113v1)
 - [Polynomial dependence in the Erdős–Pósa theorem for planar minors](ErdosPosa/README.md) (Lean 4.37.0) · [Project page](https://jamesyc.github.io/proofs/erdos-posa/) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25309237) · [Hexagon](https://hexagonmath.org/2612.03711v1)

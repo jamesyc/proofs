@@ -9,6 +9,7 @@ on:
         default: Spiro
         options:
           - Spiro
+          - LyubichPinching
           - PivotGray
           - ErdosPosa
           - BHPT

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A counterexample to Lyubich’s pinching lemma for Jordan curves</title>
+  <meta name="description" content="An interactive hairpin counterexample to Lyubich’s Lemma A.3, with the paper and Lean proof.">
+  <meta name="citation_title" content="A counterexample to Lyubich’s pinching lemma for Jordan curves">
+  <meta name="citation_author" content="Chang, James">
+  <meta name="citation_pdf_url" content="https://jamesyc.github.io/proofs/lyubich-pinching/lyubich-pinching.pdf">
+  <link rel="canonical" href="https://jamesyc.github.io/proofs/lyubich-pinching/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="A counterexample to Lyubich’s pinching lemma for Jordan curves">
+  <meta property="og:url" content="https://jamesyc.github.io/proofs/lyubich-pinching/">
+  <link rel="stylesheet" href="../paper.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org", "@type": "ScholarlyArticle",
+      "headline": "A counterexample to Lyubich’s pinching lemma for Jordan curves",
+      "author": {"@type": "Person", "name": "James Chang"},
+      "inLanguage": "en",
+      "url": "https://jamesyc.github.io/proofs/lyubich-pinching/",
+      "encoding": {"@type": "MediaObject", "encodingFormat": "application/pdf",
+        "contentUrl": "https://jamesyc.github.io/proofs/lyubich-pinching/lyubich-pinching.pdf"}
+    }
+  </script>
+  <style>
+    .example {
+      width: 100%;
+      max-width: 32rem;
+      padding: clamp(1rem, 2.5vw, 1.65rem);
+      border-radius: .65rem;
+      background: #191a37;
+      color: #fcfcff;
+    }
+    .example figcaption, .example label, .score:not([hidden]) {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .25rem .8rem;
+    }
+    .example figcaption, .example label, .score { color: #c6c8e0; font-size: .875rem; }
+    .example strong { color: #fcfcff; font-size: 1rem; }
+    .example svg { display: block; width: 100%; margin: .5rem 0; }
+    .example b { font: 600 1rem var(--mono); color: #ffd4a0; }
+    .example input { margin: .25rem 0 .7rem; width: 100%; height: 1.6rem; accent-color: #c7bdff; }
+    .example input:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+    .score { border-top: 1px solid #494a69; padding-top: .85rem; }
+    .score b { display: block; margin-top: .25rem; }
+    .reader-guide { margin-top: 1.75rem; }
+    .reader-guide ol { margin: .9rem 0 0; padding-left: 1.35rem; }
+    .reader-guide li + li { margin-top: .55rem; }
+    @media (max-width: 30rem) {
+      .header nav { flex-wrap: wrap; gap: .5rem .65rem; font-size: .8125rem; }
+      .actions { gap: .5rem; }
+      .action { padding-inline: .6rem; font-size: .875rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="frame header">
+    <a class="wordmark" href="../">Proofs</a>
+    <nav aria-label="On this page">
+      <a href="#abstract">Abstract</a>
+      <a href="#reader-guide">Reader’s guide</a>
+      <a href="#lean">Lean formalization</a>
+    </nav>
+  </header>
+
+  <main class="frame">
+    <section class="hero" aria-labelledby="paper-title">
+      <div>
+        <p class="byline"><strong>James Chang</strong> <span>Manuscript</span></p>
+        <h1 id="paper-title">A counterexample to Lyubich’s pinching lemma for Jordan curves</h1>
+        <div class="actions">
+          <a class="action action-primary" href="lyubich-pinching.pdf" type="application/pdf">Read the PDF</a>
+          <a class="action action-secondary" href="lyubich-pinching.tex" download>TeX source</a>
+          <a class="action action-secondary" href="https://www.math.stonybrook.edu/~mlyubich/papers/acta.pdf#page=102">Original lemma</a>
+        </div>
+      </div>
+      <figure class="example">
+        <figcaption><strong>The hairpin</strong><span>Unit circle at fixed scale</span></figcaption>
+        <svg viewBox="-184 -184 368 300" role="img" aria-labelledby="drawing">
+          <title id="drawing">A detour between the two marked points doubles back around the upper semicircle.</title>
+          <g fill="none" stroke-linejoin="round" stroke-width="2.6">
+            <circle r="90" stroke="#8585ab" stroke-dasharray="3 5" stroke-width="1.4"/>
+            <path id="arc" stroke="#b7adff" d="M86 -26.6 A90 90 0 1 0 90 0"/>
+            <path id="detour" stroke="#ffd4a0" d="M90 0 H164 A164 164 0 0 0 -164 0 H-121.49 A121.49 121.49 0 0 1 116.06 -35.9 L86 -26.6"/>
+          </g>
+          <circle cx="90" r="4" fill="white"/>
+          <circle id="q" cx="86" cy="-26.6" r="4" fill="#191a37" stroke="white" stroke-width="2"/>
+        </svg>
+        <div id="controls" hidden>
+          <label for="gap">Gap angle in radians <b id="angle"></b></label>
+          <input id="gap" type="range" min="0.01" max="0.33" step="0.01" value="0.30">
+          <output for="gap" class="score">
+            <span>Width <b id="width"></b></span>
+            <span>Point distance <b id="chord"></b></span>
+            <span>Arc diameters <b id="diam"></b></span>
+          </output>
+        </div>
+        <noscript>At t = 0.30 the width is 0.60 and the arc diameters are 2 and 3.64.</noscript>
+      </figure>
+    </section>
+    <div class="details">
+      <div>
+        <section class="abstract" aria-labelledby="abstract">
+          <h2 id="abstract">Abstract</h2>
+          <p>Two nearby points on a circle cut off a short arc. Replace that arc with a detour that runs halfway around the circle and doubles back. As the gap shrinks, the two marked points approach each other while both arcs between them keep nearly the full diameter of the curve.</p>
+          <p>The curves have vanishing conformal width in a fixed round annulus, with a round collar of uniformly positive modulus on each side. This contradicts <a href="https://www.math.stonybrook.edu/~mlyubich/papers/acta.pdf#page=102">Lemma A.3 on page 286</a> of Mikhail Lyubich’s <i>Dynamics of quadratic polynomials, I–II</i>. The dynamical conclusions of that paper are a separate question.</p>
+        </section>
+        <section class="reader-guide" aria-labelledby="reader-guide">
+          <h2 id="reader-guide">Reader’s guide</h2>
+          <ol>
+            <li><a href="lyubich-pinching.pdf#page=1">Theorem 1.1</a> gives the width and the range of pinching parameters.</li>
+            <li><a href="lyubich-pinching.pdf#page=2">Figure 2</a> unwraps the annulus to show the three radial levels and the two collars.</li>
+            <li><a href="lyubich-pinching.pdf#page=3">Section 3</a> explains how the arcs overlap in the Hausdorff limit.</li>
+          </ol>
+        </section>
+      </div>
+      <section class="lean" aria-labelledby="lean">
+        <h2 id="lean">Lean formalization</h2>
+        <p>The Lean 4.37.0 proof uses Mathlib. It constructs the curves, separates the two sides, proves the estimates, and shows Hausdorff convergence to the unit circle. It also proves the chord bound in Proposition 3.1.</p>
+        <p>The modulus bound applies to every degree-one holomorphic map in logarithmic coordinates. Existence of a conformal uniformization is outside the formalization.</p>
+        <p>Run <code>lake build</code> from <code>LyubichPinching</code> to check the proof.</p>
+        <ul class="resources">
+          <li><a href="https://github.com/jamesyc/proofs/blob/main/LyubichPinching/Solution.lean">Hairpin family and counterexample</a></li>
+          <li><a href="https://github.com/jamesyc/proofs/blob/main/LyubichPinching/LyubichPinching/Order.lean">Proof of Proposition 3.1</a></li>
+          <li><a href="https://github.com/jamesyc/proofs/blob/main/LyubichPinching/Challenge.lean">Independent Challenge</a></li>
+          <li><a href="https://github.com/jamesyc/proofs/blob/main/LyubichPinching/formalization.yaml">Formalization metadata</a></li>
+          <li><a href="https://github.com/jamesyc/proofs/tree/main/LyubichPinching">Source and build instructions</a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+  <footer class="frame footer">
+    <a href="https://github.com/jamesyc/proofs">Proofs on GitHub</a>
+    <a href="https://doi.org/10.1007/BF02392694">Lyubich (1997)</a>
+  </footer>
+  <script>
+    const byId = id => document.getElementById(id);
+    const slider = byId("gap");
+    function update() {
+      const t = slider.valueAsNumber;
+      const inner = 90 * Math.exp(t);
+      const outer = 90 * Math.exp(2*t);
+      const x = Math.cos(t), y = -Math.sin(t);
+      const q = [90*x, 90*y].join(" ");
+      byId("arc").setAttribute("d", "M"+q+" A90 90 0 1 0 90 0");
+      byId("detour").setAttribute("d", ["M90 0 H", outer, "A", outer, outer, "0 0 0", -outer, 0,
+        "H", -inner, "A", inner, inner, "0 0 1", inner*x, inner*y, "L", q].join(" "));
+      byId("q").setAttribute("cx", 90*x);
+      byId("q").setAttribute("cy", 90*y);
+      byId("angle").textContent = t.toFixed(2);
+      byId("width").textContent = (2*t).toFixed(2);
+      byId("chord").textContent = (2*Math.sin(t/2)).toFixed(3);
+      byId("diam").textContent = "2, " + (2*Math.exp(2*t)).toFixed(2);
+    }
+    slider.addEventListener("input", update);
+    update();
+    byId("controls").hidden = false;
+  </script>
+</body>
+</html>

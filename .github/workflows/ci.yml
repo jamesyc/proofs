@@ -33,6 +33,8 @@ jobs:
         include:
           - project: Spiro
             mathlib-cache-targets: Challenge Solution
+          - project: LyubichPinching
+            mathlib-cache-targets: Challenge Solution
           - project: PivotGray
           - project: ErdosPosa
           - project: BHPT

@@ -1,0 +1,6 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": ["LyubichPinching.hairpins", "LyubichPinching.counterexample", "LyubichPinching.traversal"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

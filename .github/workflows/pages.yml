@@ -6,6 +6,9 @@ on:
     paths:
       - .github/workflows/pages.yml
       - site/**
+      - LyubichPinching/site/index.html
+      - LyubichPinching/lyubich-pinching.pdf
+      - LyubichPinching/lyubich-pinching.tex
       - Spiro/site/index.html
       - Spiro/docs/spiro.pdf
       - Spiro/docs/spiro.tex
@@ -38,6 +41,8 @@ jobs:
           pages_dir="$RUNNER_TEMP/pages"
           mkdir -p "$pages_dir/spiro" "$pages_dir/erdos-posa" "$pages_dir/pivot-gray-codes" "$pages_dir/exact-tree-packings"
           cp site/index.html site/paper.css LICENSE "$pages_dir/"
+          mkdir -p "$pages_dir/lyubich-pinching"
+          cp LyubichPinching/site/index.html LyubichPinching/lyubich-pinching.{pdf,tex} "$pages_dir/lyubich-pinching/"
           cp Spiro/site/index.html Spiro/docs/spiro.pdf Spiro/docs/spiro.tex "$pages_dir/spiro/"
           cp ErdosPosa/site/index.html ErdosPosa/erdos-posa.pdf "$pages_dir/erdos-posa/"
           cp PivotGray/site/index.html PivotGray/pivot-gray-codes.pdf "$pages_dir/pivot-gray-codes/"

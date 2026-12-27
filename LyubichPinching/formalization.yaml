@@ -1,0 +1,110 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+
+project:
+  name: A counterexample to Lyubich’s pinching lemma for Jordan curves
+  description: >-
+    For every positive collar bound and every pinching parameter strictly
+    between zero and one, a fixed round annulus contains essential Jordan
+    curves of arbitrarily small conformal width with arbitrarily close
+    points cutting off two arcs of at least the prescribed relative diameter.
+    The curves converge to the unit circle in Hausdorff distance. On each
+    side, the proof bounds the target width of every degree-one holomorphic
+    map in logarithmic coordinates. A separate estimate controls pinching
+    under uniform displacement of a circle parametrization.
+  authors: [James Chang]
+  responsible_maintainers: [James Chang]
+  license: MIT
+
+classification:
+  arxiv: [math.CV]
+  msc2020: [30C35, 30C20]
+
+sources:
+  - title: A counterexample to Lyubich’s pinching lemma for Jordan curves
+    authors: [James Chang]
+    type: original-proof
+    relationship: other
+    location: LyubichPinching/lyubich-pinching.tex
+    note: >-
+      Initial three-page manuscript of 26 December 2026. Theorem 1.1,
+      the geometric counterexample in Section 2, and Proposition 3.1.
+  - title: Dynamics of quadratic polynomials, I–II
+    authors: [Mikhail Lyubich]
+    type: paper
+    id: https://doi.org/10.1007/BF02392694
+    relationship: background
+    location: Appendix A, pages 284–286, Lemma A.3
+    note: >-
+      Source of the width and pinching definitions and the assertion
+      contradicted by the construction. No dynamical theorem is disputed here.
+
+status:
+  scope: >-
+    Lean 4.37.0 and pinned Mathlib. All three compared results are proved.
+    The solution includes the construction and its geometric and analytic
+    estimates. The three deliberate holes in the independent Challenge
+    specify the comparison targets.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: Lean 4.37.0 with Mathlib
+  notes: >-
+    Codex drafted the manuscript and figures from the supplied construction,
+    wrote the Lean definitions and proofs, and assisted with review, testing
+    and repository integration. Proofs use grind, fun_prop, linarith,
+    nlinarith and ring alongside explicit proof terms.
+
+fidelity:
+  divergences: >-
+    The curves are unions of two continuous injective interval images
+    meeting only at their endpoints, with argument lifts certifying one
+    turn. A pair of points witnesses strict pinching. Width
+    is the diameter of the log radii. Lean separates the components
+    containing the two collars and proves a nonvacuous lower bound for
+    holomorphic strip targets by rectangle integration. A degree-one
+    lift of an annular uniformization would be such a map. Existence of uniformizations,
+    classification of all complementary components and the equivalence
+    with other definitions of conformal modulus are outside this proof.
+    The Hausdorff convergence statement is for the whole curve. The
+    separate limits of the arcs and the exact circle infimum are omitted.
+
+review:
+  status: machine-checked
+  notes: >-
+    Cold project builds passed on macOS and Linux with cached pinned
+    dependencies. The local axiom audit reported only propext, Classical.choice
+    and Quot.sound for each of the three theorems. The shared sandboxed
+    Comparator script matched the independent Challenge on Linux. Lean's
+    kernel, con-ron in verified mode (41376 declarations) and NanoDa
+    accepted the solution.
+    The manuscript and theorem statements received automated review.
+    No independent human review is claimed.
+
+alignment:
+  namespace: LyubichPinching
+  statements:
+    - source: Theorem 1.1 and the Hausdorff convergence in Section 3
+      lean: LyubichPinching.hairpins
+      module: Solution
+      status: proved
+      note: >-
+        A single family for all t between zero and one half. Diameters
+        of the curve and both arcs, width, pinching, and the two strip bounds.
+    - source: Consequence of Theorem 1.1 contradicting Lemma A.3
+      lean: LyubichPinching.counterexample
+      module: Solution
+      status: proved
+      note: The ambient annulus is fixed before the two small tolerances are chosen.
+    - source: Proposition 3.1
+      lean: LyubichPinching.traversal
+      module: LyubichPinching.Order
+      status: proved
+      note: >-
+        Lower bound for each qualifying chord under a continuous surjection.
+        No winding restriction is imposed on the arc pair.

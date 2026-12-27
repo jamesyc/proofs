@@ -1,0 +1,328 @@
+% Build with: tectonic lyubich-pinching.tex
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{lmodern,microtype}
+\usepackage[letterpaper,textwidth=6.08in,textheight=8.79in,centering]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{
+  pdftitle={A counterexample to Lyubich's pinching lemma for Jordan curves},
+  pdfauthor={James Chang},
+  pdfsubject={Pinching and conformal width in a fixed round annulus},
+  pdfkeywords={Jordan curve, annulus, conformal modulus, Hausdorff convergence}
+}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\Mod}{mod}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\width}{width}
+\newcommand{\C}{\mathbb C}
+\newcommand{\T}{\mathbb T}
+\newcommand{\dH}{d_{\mathrm H}}
+
+\definecolor{marine}{RGB}{17,78,99}
+\definecolor{rust}{RGB}{171,64,24}
+\tikzset{
+  diagram/.style={font=\small,line cap=round,line join=round},
+  detour/.style={draw=rust,line width=1.25pt},
+  circlepart/.style={draw=marine,line width=1.25pt},
+  guide/.style={draw=black!45,line width=.45pt,densely dashed},
+  startpoint/.style={circle,inner sep=0pt,minimum size=4.6pt,
+    draw=black,fill=black,line width=.65pt},
+  endpoint/.style={startpoint,fill=white},
+  direction/.style={-{Stealth[length=5.5pt,width=5pt]}}
+}
+% The scale is the radius of the unit circle, in cm. The gap angle is t
+% radians and the two new radii are exp(t) and exp(2t), in every panel.
+\newcommand{\hairpin}[2]{%
+  \pgfmathsetmacro{\unitR}{#2}%
+  \pgfmathsetmacro{\midR}{#2*exp(#1)}%
+  \pgfmathsetmacro{\outerR}{#2*exp(2*#1)}%
+  \pgfmathsetmacro{\gap}{deg(#1)}%
+  \draw[circlepart] (\gap:\unitR) arc (\gap:360:\unitR);
+  \draw[detour] (0:\unitR) -- (0:\outerR) arc (0:180:\outerR)
+    -- (180:\midR) arc (180:\gap:\midR) -- (\gap:\unitR);
+}
+
+\begin{document}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\title[A counterexample to Lyubich's pinching lemma]
+  {A counterexample to Lyubich's pinching lemma\\ for Jordan curves}
+\author{James Chang}
+\date{}
+\subjclass[2020]{Primary 30C35; Secondary 30C20}
+\keywords{Jordan curve, conformal width, pinching, Hausdorff convergence}
+
+\begin{abstract}
+We disprove Lemma~A.3 of M.~Lyubich's \emph{Dynamics of quadratic
+polynomials, I--II} (1997). In a fixed round annulus we construct
+Jordan curves of vanishing width with uniformly positive modulus
+on both sides. Two points coalesce while the two arcs between them
+each retain asymptotically the full diameter of the curve. In the
+Hausdorff limit the curve is a circle and the arcs overlap along a
+semicircle.
+\end{abstract}
+\maketitle
+
+\section{Pinching and width}\label{sec:statement}
+
+Two nearby points on a circle cut off a short arc. We replace it by
+a detour that travels halfway around the circle and doubles back
+within an arbitrarily thin band (Figure~\ref{fig:sequence}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[diagram]
+  \tikzset{detour/.append style={line width=.9pt},
+    circlepart/.append style={line width=.9pt}}
+  \foreach \pos/\tval in {0/0.30,3.96/0.15,7.55/0.05}{
+    \begin{scope}[xshift=\pos cm]
+      \hairpin{\tval}{.94}
+      \node at (0,-1.32) {$t=\tval$};
+    \end{scope}
+  }
+  \begin{scope}[xshift=10.94cm]
+    \draw[circlepart] (0,0) circle (.94);
+    \node at (0,-1.32) {$\T$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Three curves and their limit, the unit circle $\T$, at the same scale.}
+\label{fig:sequence}
+\end{figure}
+
+For a Jordan curve $\Gamma$ and $0<k<1$, Lyubich
+\cite[p.~286]{L} defines
+\[
+  \xi_k(\Gamma)=\inf\bigl\{|p-q|:
+      \min\{\diam H,\diam C\}\ge k\diam\Gamma\bigr\},
+\]
+where $p,q$ range over distinct points of $\Gamma$ and $H,C$ are
+the two closed arcs joining them. Taking closures leaves the diameters
+unchanged. The curve is \emph{$(k,\varepsilon)$-pinched} if
+$\xi_k(\Gamma)<\varepsilon$.
+
+For $A=A(r,R)=\{z\in\C:r<|z|<R\}$ we set $\Mod A=\log(R/r)$.
+The width \cite[p.~284]{L} is the infimum of the moduli of concentric
+subannuli containing $\Gamma$, so
+\[
+  \width(\Gamma\mid A)
+    =\max_{z\in\Gamma}\log|z|-\min_{z\in\Gamma}\log|z|.
+\]
+
+Suppose $\Gamma$ separates the boundary circles of $A$ and both
+components of $A\setminus\Gamma$ have modulus at least $\mu>0$.
+Lemma~A.3 of \cite[p.~286]{L} would then give
+$\width(\Gamma\mid A)\ge w(\mu,k)>0$ whenever $\xi_k(\Gamma)$
+is sufficiently small. We give a counterexample for every $\mu$ and $k$.
+
+\begin{theorem}\label{thm:main}
+For each $\mu>0$ there is a fixed round annulus $A$ and a family of
+essential Jordan curves $\Gamma_t\subset A$, $0<t<1/2$, with both
+complementary moduli at least $\mu$ and
+\[
+   \width(\Gamma_t\mid A)=2t,\qquad \diam\Gamma_t=2e^{2t},\qquad
+   \xi_k(\Gamma_t)<t\quad (0<k\le e^{-2t}).
+\]
+\end{theorem}
+
+\section{The hairpin construction}\label{sec:construction}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $L=\mu+1$ and take $A=A(e^{-L},e^L)$. Use coordinates
+$(\theta,s)$ with $z=e^{s+i\theta}$. For $0<t<1/2$, take the
+polygonal path with successive vertices
+\begin{equation}\label{eq:lift}
+ (0,0),\quad (0,2t),\quad (\pi,2t),\quad (\pi,t),\quad
+ (t,t),\quad (t,0),\quad (2\pi,0).
+\end{equation}
+Its image $\Gamma_t$ consists of two arcs (Figure~\ref{fig:lift}).
+The detour $H_t$ starts at $p=1$, follows a radius out to $e^{2t}$,
+and traverses the upper semicircle to $-e^{2t}$. It turns inward
+to $-e^t$, returns clockwise at radius $e^t$ to angle $t$, and drops
+radially to $q_t=e^{it}$. The arc $C_t$ continues counterclockwise
+along the unit circle from $q_t$ to $p$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[diagram]
+  \begin{scope}
+    \hairpin{0.30}{1.53}
+    \draw[guide] (0:\unitR) arc (0:\gap:\unitR);
+    \draw[detour,direction] (55:\outerR) arc (55:90:\outerR);
+    \draw[detour,direction] (125:\midR) arc (125:90:\midR);
+    \draw[circlepart,direction] (235:\unitR) arc (235:270:\unitR);
+    \node[startpoint,label={[label distance=1pt]below left:$p$}] at (0:\unitR) {};
+    \node[endpoint,label={[label distance=1pt]above left:$q_t$}] at (\gap:\unitR) {};
+    \node[rust] at (120:2.42) {$H_t$};
+    \node[marine] at (220:1.16) {$C_t$};
+    \fill (0,0) circle (1pt) node[below] {$0$};
+  \end{scope}
+  \begin{scope}[xshift=4.44cm,yshift=-.28cm]
+    \pgfmathsetmacro{\dt}{7.15*0.30/(2*pi)}
+    \fill[marine!6] (0,-.95) rectangle (7.15,0);
+    \fill[marine!6] (0,1.98) rectangle (7.15,2.93);
+    \foreach \y/\lab in {0/0,.99/t,1.98/2t}{
+      \draw[guide] (0,\y) node[left=3pt,black] {$\lab$} -- (7.15,\y);
+    }
+    \foreach \x/\lab in {0/0,\dt/t,3.575/\pi,7.15/2\pi}{
+      \draw[guide] (\x,0) -- (\x,1.98);
+      \draw[black!60,line width=.45pt] (\x,-.88) -- (\x,-.95);
+      \node[below,inner sep=1.5pt] at (\x,-.95) {$\lab$};
+    }
+    \node[above] at (0,2.93) {$s$};
+    \node[right] at (7.42,-.95) {$\theta$};
+    \node[marine] at (3.575,2.455) {outer collar};
+    \node[marine] at (3.575,-.475) {inner collar};
+    \draw[detour] (0,0) -- (0,1.98) -- (3.575,1.98)
+      -- (3.575,.99) -- (\dt,.99) -- (\dt,0);
+    \draw[detour,direction] (1,1.98) -- (1.9,1.98);
+    \draw[detour,direction] (2.6,.99) -- (1.9,.99);
+    \draw[circlepart] (\dt,0) -- (7.15,0);
+    \draw[circlepart,direction] (4.7,0) -- (5.45,0);
+    \node[rust] at (1.95,1.485) {$H_t$};
+    \node[marine,above] at (5.78,0) {$C_t$};
+    \node[startpoint] at (0,0) {};
+    \node[endpoint,label={above right:$q_t$}] at (\dt,0) {};
+    \node[startpoint,label={above left:$p$}] at (7.15,0) {};
+  \end{scope}
+\end{tikzpicture}
+\caption{The curve at $t=0.30$ and its lift. Both solid dots in the
+lift represent $p$. The shaded strips lie in the two round collars.}
+\label{fig:lift}
+\end{figure}
+
+\emph{Simplicity and winding.}
+In \eqref{eq:lift} the horizontal segments lie at distinct heights,
+and the vertical segments at $0,\pi,t$ meet only their incident
+horizontals. Thus the path is simple. Since $0\le\theta\le2\pi$
+and only the last point has $\theta=2\pi$, the exponential identifies
+only the two endpoints. The net change of argument is $2\pi$,
+so $\Gamma_t$ is a Jordan curve winding once around the origin.
+
+\emph{Width and collars.}
+The extreme values of $s$ are $0$ and $2t$, giving width $2t$.
+The inner and outer components of $A\setminus\Gamma_t$ contain,
+respectively, the round annuli
+\[
+  A(e^{-L},1) \qquad\text{and}\qquad A(e^{2t},e^L).
+\]
+Each collar separates the boundary components of the annulus
+containing it. By monotonicity the two moduli are at least $L$ and
+$L-2t$, respectively. Both exceed $\mu$.
+
+To see the monotonicity, lift an essential inclusion of annuli of
+moduli $a$ and $b$ in logarithmic coordinates to a holomorphic map
+$F$ from $0<\Re z<a$ into $0<\Re z<b$. Choosing orientations gives
+$F(z+2\pi i)=F(z)+2\pi i$. By the Cauchy--Riemann equations the
+mean of $\Re F(x+iy)$ over $0\le y\le2\pi$ has derivative $1$ in
+$x$. This mean lies in $(0,b)$ for $0<x<a$, so $a\le b$.
+
+\emph{Pinching.}
+The outer semicircle in $H_t$ has endpoints $\pm e^{2t}$, and
+the whole curve lies in the closed disk of radius $e^{2t}$. Also
+$C_t$ contains $i$ and $-i$. Hence
+\[
+  \diam H_t=\diam\Gamma_t=2e^{2t},\qquad \diam C_t=2.
+\]
+Thus $p,q_t$ qualify in the definition of $\xi_k$ whenever
+$k\le e^{-2t}$. For these $k$,
+\[
+  \xi_k(\Gamma_t)\le |1-e^{it}|=2\sin(t/2)<t. \qedhere
+\]
+\end{proof}
+
+For fixed $0<k<1$, the curves are $(k,t)$-pinched for all small $t$
+and have width $2t\to0$. Since $\diam\Gamma_t\to2$, the normalized
+quantity $\xi_k(\Gamma_t)/\diam\Gamma_t$ also tends to zero.
+
+\section{What happens in the Hausdorff limit}\label{sec:limit}
+
+The proof of Lemma~A.3 in \cite[p.~286]{L} passes to a Hausdorff
+limit after uniformizing the ambient annuli. It concludes that the
+limit is an analytic Jordan curve, then argues that the pinching
+forces the limit to be non-simple. In our example the identity serves
+as the uniformization for every $t$, and the curves all pass through
+$1$. We can follow the two arcs separately through the limiting step.
+
+Let $\T=\{z:|z|=1\}$ and $\T_+=\{e^{i\theta}:0\le\theta\le\pi\}$.
+Write $\dH$ for Euclidean Hausdorff distance. Every point of $H_t$
+lies over $\T_+$ at radial distance at most $e^{2t}-1$, and the
+outer semicircle projects onto all of $\T_+$. The only part of $\T$
+missing from $C_t$ is an open arc of angle $t$. Hence
+\[
+  \dH(H_t,\T_+)\le e^{2t}-1,\qquad
+  \dH(C_t,\T)\le 2\sin(t/4).
+\]
+In particular $\Gamma_t\to\T$ in Hausdorff distance. The arcs
+intersect only at $1$ and $e^{it}$ for each $t>0$. Consequently,
+\[
+  \lim_{t\downarrow0}(H_t\cap C_t)=\{1\},
+  \qquad
+  \Bigl(\lim_{t\downarrow0} H_t\Bigr)
+  \cap\Bigl(\lim_{t\downarrow0} C_t\Bigr)=\T_+.
+\]
+The two passes of the detour and the upper portion of the retained
+arc occupy the same semicircle in the limit. This is how both arcs
+can keep their diameters while the limiting set remains simple.
+
+On $\T$ the shorter arc between any two points has diameter equal
+to their chord length. Thus a pair qualifies for $\xi_k(\T)$ exactly
+when its chord has length at least $2k$. In particular,
+\[
+  \lim_{t\downarrow0}\xi_k(\Gamma_t)=0
+  \qquad\text{and}\qquad \xi_k(\T)=2k
+  \quad (0<k<1).
+\]
+
+\subsection*{Keeping the order of traversal}
+Uniform control of a parametrization would prevent the two long arcs
+from overlapping in this way.
+
+\begin{proposition}\label{prop:order}
+Let $f\colon\T\to\Gamma$ be a homeomorphism and set
+$\delta=\max_{u\in\T}|f(u)-u|$. Then
+\[
+  \xi_k(\Gamma)\ge k\diam\Gamma-4\delta
+  \qquad (0<k<1).
+\]
+\end{proposition}
+
+\begin{proof}
+Take any qualifying pair $p=f(u)$, $q=f(v)$ and let $I$ be a
+shorter arc of $\T$ from $u$ to $v$. Since $f(I)$ is one of the two
+arcs from $p$ to $q$,
+\[
+ k\diam\Gamma\le\diam f(I)\le\diam I+2\delta
+   =|u-v|+2\delta\le |p-q|+4\delta.
+\]
+Take the infimum over the pairs.
+\end{proof}
+
+For $\Gamma_t$ take $k=e^{-2t}$ in Proposition~\ref{prop:order}.
+Theorem~\ref{thm:main} gives $4\delta>2-t$. Thus no choice of
+homeomorphisms $\T\to\Gamma_t$ can converge uniformly to the identity.
+
+\subsection*{Scope}
+Lyubich invokes Lemma~A.3 at the end of the proof of Theorem~III
+\cite[p.~235]{L}. Our counterexample concerns the geometric lemma
+as stated. Whether the specific curves used there admit the required
+bound is a separate question.
+
+\subsection*{Disclosure}
+The author used OpenAI Codex to develop the exposition of the
+hairpin construction, derive the estimates, and prepare the figures.
+
+\begin{thebibliography}{1}
+\bibitem{L}
+M.~Lyubich, \href{https://doi.org/10.1007/BF02392694}
+{\emph{Dynamics of quadratic polynomials, I--II}},
+Acta Math. \textbf{178} (1997), 185--297.
+See \href{https://www.math.stonybrook.edu/~mlyubich/papers/acta.pdf\#page=102}
+{Appendix~A, pp.~284--286, especially Lemma~A.3}.
+\end{thebibliography}
+\end{document}
